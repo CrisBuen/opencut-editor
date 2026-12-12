@@ -1,0 +1,31 @@
+{
+  "id": "opencut.examples.neon-pack",
+  "name": "Neon Pack",
+  "version": "1.0.0",
+  "author": "OpenCut examples",
+  "description": "Animated neon effects and a thermal filter. Use it as a template for your own effects.",
+  "effects": [
+    {
+      "type": "neon-pulse",
+      "name": "Neon Pulse",
+      "group": "Light",
+      "animated": true,
+      "params": [
+        { "key": "intensity", "label": "Intensity", "type": "number", "default": 70, "min": 0, "max": 100, "step": 1 },
+        { "key": "speed", "label": "Speed", "type": "number", "default": 50, "min": 0, "max": 100, "step": 1 },
+        { "key": "color", "label": "Color", "type": "color", "default": "#ff2bd6" }
+      ],
+      "slots": [ { "param": "intensity", "scale": 0.01 }, { "param": "speed", "scale": 0.01 }, { "color": "color" } ],
+      "shader": "fn effect(uv: vec2f) -> vec4f {\n    let src = sample_tex(uv);\n    let t = texel();\n    let gx = luma(sample_tex(uv + vec2f(t.x, 0.0)).rgb) - luma(sample_tex(uv - vec2f(t.x, 0.0)).rgb);\n    let gy = luma(sample_tex(uv + vec2f(0.0, t.y)).rgb) - luma(sample_tex(uv - vec2f(0.0, t.y)).rgb);\n    let edge = clamp(length(vec2f(gx, gy)) * 6.0, 0.0, 1.0);\n    let pulse = 0.55 + 0.45 * sin(uniforms.time * (1.0 + param(1u) * 8.0));\n    let tint = vec3f(param(2u), param(3u), param(4u));\n    let glow = tint * edge * pulse * param(0u) * 2.0;\n    return vec4f(clamp(src.rgb * (1.0 - edge * 0.3) + glow, vec3f(0.0), vec3f(1.0)), src.a);\n}\n"
+    },
+    {
+      "type": "thermal",
+      "name": "Thermal",
+      "category": "filter",
+      "group": "Plugins",
+      "params": [ { "key": "intensity", "label": "Intensity", "type": "number", "default": 100, "min": 0, "max": 100, "step": 1 } ],
+      "slots": [ { "param": "intensity", "scale": 0.01 } ],
+      "shader": "fn effect(uv: vec2f) -> vec4f {\n    let src = sample_tex(uv);\n    let l = luma(src.rgb);\n    let heat = hsv_to_rgb(vec3f(0.7 - l * 0.7, 1.0, 0.4 + l * 0.6));\n    return vec4f(mix(src.rgb, heat, param(0u)), src.a);\n}\n"
+    }
+  ]
+}

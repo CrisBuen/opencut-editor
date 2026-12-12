@@ -41,6 +41,8 @@ export function buildDefaultParamValues(
 export class DefinitionRegistry<TKey extends string, TDefinition> {
 	private definitions = new Map<TKey, TDefinition>();
 	private entityName: string;
+	private listeners = new Set<() => void>();
+	private version = 0;
 
 	constructor(entityName: string) {
 		this.entityName = entityName;
@@ -54,6 +56,32 @@ export class DefinitionRegistry<TKey extends string, TDefinition> {
 		definition: TDefinition;
 	}): void {
 		this.definitions.set(key, definition);
+		this.notify();
+	}
+
+	unregister(key: TKey): void {
+		if (this.definitions.delete(key)) {
+			this.notify();
+		}
+	}
+
+	/** Subscribe to registrations/unregistrations (e.g. plugins loading). */
+	subscribe(listener: () => void): () => void {
+		this.listeners.add(listener);
+		return () => this.listeners.delete(listener);
+	}
+
+	getVersion(): number {
+		return this.version;
+	}
+
+	private notify(): void {
+		this.version++;
+		for (const listener of this.listeners) listener();
+	}
+
+	tryGet(key: TKey): TDefinition | undefined {
+		return this.definitions.get(key);
 	}
 
 	has(key: TKey): boolean {

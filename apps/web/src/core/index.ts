@@ -1,3 +1,4 @@
+import { pluginManager } from "@/plugins/manager";
 import { PlaybackManager } from "./managers/playback-manager";
 import { TimelineManager } from "./managers/timeline-manager";
 import { ScenesManager } from "./managers/scenes-manager";
@@ -32,6 +33,7 @@ export class EditorCore {
 	private constructor() {
 		registerDefaultEffects();
 		registerDefaultMasks();
+		pluginManager.init();
 		this.command = new CommandManager(this);
 		this.timeline = new TimelineManager(this);
 		this.playback = new PlaybackManager(this);

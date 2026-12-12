@@ -1,7 +1,14 @@
 import { effectsRegistry } from "../registry";
 import { blurEffectDefinition } from "./blur";
+import { visualEffectDefinitions } from "./visual-effects";
+import { adjustDefinitions, filterDefinitions } from "./filters";
 
-const defaultEffects = [blurEffectDefinition];
+const defaultEffects = [
+	{ ...blurEffectDefinition, category: "effect" as const, group: "Lens" },
+	...visualEffectDefinitions,
+	...filterDefinitions,
+	...adjustDefinitions,
+];
 
 export function registerDefaultEffects(): void {
 	for (const definition of defaultEffects) {

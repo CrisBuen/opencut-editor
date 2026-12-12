@@ -28,11 +28,13 @@ class EffectPreviewService {
 		params,
 		targetCanvas,
 		uniformDimensions,
+		time = 0.6,
 	}: {
 		effectType: string;
 		params: ParamValues;
 		targetCanvas: HTMLCanvasElement;
 		uniformDimensions?: { width: number; height: number };
+		time?: number;
 	}): void {
 		const size = PREVIEW_SIZE;
 		const targetCtx = targetCanvas.getContext(
@@ -63,6 +65,7 @@ class EffectPreviewService {
 				effectParams: resolvedParams,
 				width: uniformDimensions?.width ?? size,
 				height: uniformDimensions?.height ?? size,
+				time,
 			});
 			const result = this.applyGpuEffect({
 				source,
@@ -75,6 +78,34 @@ class EffectPreviewService {
 		} catch (error) {
 			console.warn("Failed to render effect preview", { effectType, error });
 			targetCtx.clearRect(0, 0, size, size);
+			targetCtx.drawImage(source, 0, 0, size, size);
+		}
+	}
+
+	/** Renders raw passes on the preview image (used for transition thumbnails). */
+	renderPasses({
+		passes,
+		targetCanvas,
+		background = "#0f1115",
+	}: {
+		passes: ReturnType<typeof resolveEffectPasses>;
+		targetCanvas: HTMLCanvasElement;
+		background?: string;
+	}): void {
+		const size = PREVIEW_SIZE;
+		const targetCtx = targetCanvas.getContext("2d");
+		if (!targetCtx) return;
+		targetCanvas.width = size;
+		targetCanvas.height = size;
+		targetCtx.fillStyle = background;
+		targetCtx.fillRect(0, 0, size, size);
+		const source = this.getTestSource({ width: size, height: size });
+		if (!source) return;
+		try {
+			const result = this.applyGpuEffect({ source, width: size, height: size, passes });
+			targetCtx.drawImage(result, 0, 0, size, size);
+		} catch (error) {
+			console.warn("Failed to render pass preview", error);
 			targetCtx.drawImage(source, 0, 0, size, size);
 		}
 	}

@@ -1,3 +1,4 @@
+import type { ClipAnimations, ClipTransition } from "@/motion/types";
 import type { ElementAnimations } from "@/animation/types";
 import type { Effect } from "@/effects/types";
 import type { Mask } from "@/masks/types";
@@ -122,6 +123,9 @@ export interface VideoElement extends BaseTimelineElement {
 	retime?: RetimeConfig;
 	effects?: Effect[];
 	masks?: Mask[];
+	clipAnimations?: ClipAnimations;
+	/** Transition from the previous clip on the track into this one. */
+	transitionIn?: ClipTransition;
 }
 
 export interface ImageElement extends BaseTimelineElement {
@@ -130,12 +134,15 @@ export interface ImageElement extends BaseTimelineElement {
 	hidden?: boolean;
 	effects?: Effect[];
 	masks?: Mask[];
+	clipAnimations?: ClipAnimations;
+	transitionIn?: ClipTransition;
 }
 
 export interface TextElement extends BaseTimelineElement {
 	type: "text";
 	hidden?: boolean;
 	effects?: Effect[];
+	clipAnimations?: ClipAnimations;
 }
 
 export interface StickerElement extends BaseTimelineElement {
@@ -146,6 +153,7 @@ export interface StickerElement extends BaseTimelineElement {
 	intrinsicHeight?: number;
 	hidden?: boolean;
 	effects?: Effect[];
+	clipAnimations?: ClipAnimations;
 }
 
 export interface GraphicElement extends BaseTimelineElement {
@@ -154,6 +162,7 @@ export interface GraphicElement extends BaseTimelineElement {
 	hidden?: boolean;
 	effects?: Effect[];
 	masks?: Mask[];
+	clipAnimations?: ClipAnimations;
 }
 
 export interface EffectElement extends BaseTimelineElement {

@@ -2,7 +2,12 @@ import { generateUUID } from "@/utils/id";
 import { buildDefaultParamValues } from "@/params/registry";
 import { effectsRegistry } from "./registry";
 import type { ParamValues } from "@/params";
-import type { Effect, EffectDefinition, EffectPass } from "@/effects/types";
+import type {
+	Effect,
+	EffectCategory,
+	EffectDefinition,
+	EffectPass,
+} from "@/effects/types";
 import { VISUAL_ELEMENT_TYPES } from "@/timeline";
 
 export { effectsRegistry } from "./registry";
@@ -13,19 +18,28 @@ export function resolveEffectPasses({
 	effectParams,
 	width,
 	height,
+	time = 0,
 }: {
 	definition: EffectDefinition;
 	effectParams: ParamValues;
 	width: number;
 	height: number;
+	time?: number;
 }): EffectPass[] {
+	const args = { effectParams, width, height, time };
 	if (definition.renderer.buildPasses) {
-		return definition.renderer.buildPasses({ effectParams, width, height });
+		return definition.renderer.buildPasses(args);
 	}
 	return definition.renderer.passes.map((pass) => ({
 		shader: pass.shader,
-		uniforms: pass.uniforms({ effectParams, width, height }),
+		uniforms: pass.uniforms(args),
 	}));
+}
+
+export function getEffectsByCategory(category: EffectCategory): EffectDefinition[] {
+	return effectsRegistry
+		.getAll()
+		.filter((definition) => (definition.category ?? "effect") === category);
 }
 
 export const EFFECT_TARGET_ELEMENT_TYPES = VISUAL_ELEMENT_TYPES;

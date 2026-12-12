@@ -1,12 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/ui";
 import {
 	TAB_KEYS,
@@ -14,97 +8,87 @@ import {
 	useAssetsPanelStore,
 } from "@/components/editor/panels/assets/assets-panel-store";
 
+/** Horizontal icon + label toolbar across the top of the assets panel. */
 export function TabBar() {
 	const { activeTab, setActiveTab } = useAssetsPanelStore();
-	const [showTopFade, setShowTopFade] = useState(false);
-	const [showBottomFade, setShowBottomFade] = useState(false);
+	const [showLeftFade, setShowLeftFade] = useState(false);
+	const [showRightFade, setShowRightFade] = useState(false);
 	const scrollRef = useRef<HTMLDivElement>(null);
 
 	const checkScrollPosition = useCallback(() => {
 		const element = scrollRef.current;
 		if (!element) return;
-
-		const { scrollTop, scrollHeight, clientHeight } = element;
-		setShowTopFade(scrollTop > 0);
-		setShowBottomFade(scrollTop < scrollHeight - clientHeight - 1);
+		const { scrollLeft, scrollWidth, clientWidth } = element;
+		setShowLeftFade(scrollLeft > 0);
+		setShowRightFade(scrollLeft < scrollWidth - clientWidth - 1);
 	}, []);
 
 	useEffect(() => {
 		const element = scrollRef.current;
 		if (!element) return;
-
 		checkScrollPosition();
 		element.addEventListener("scroll", checkScrollPosition);
-
+		const onWheel = (event: WheelEvent) => {
+			if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+				element.scrollLeft += event.deltaY;
+				event.preventDefault();
+			}
+		};
+		element.addEventListener("wheel", onWheel, { passive: false });
 		const resizeObserver = new ResizeObserver(checkScrollPosition);
 		resizeObserver.observe(element);
-
 		return () => {
 			element.removeEventListener("scroll", checkScrollPosition);
+			element.removeEventListener("wheel", onWheel);
 			resizeObserver.disconnect();
 		};
 	}, [checkScrollPosition]);
 
 	return (
-		<div className="relative flex">
+		<div className="relative border-b">
 			<div
 				ref={scrollRef}
-				className="scrollbar-hidden relative flex size-full p-1 flex-col items-center justify-start gap-0.5 overflow-y-auto"
+				className="scrollbar-hidden flex items-stretch gap-0.5 overflow-x-auto px-1 py-1"
 			>
 				{TAB_KEYS.map((tabKey) => {
 					const tab = tabs[tabKey];
+					const active = activeTab === tabKey;
 					return (
-						<Tooltip key={tabKey} delayDuration={10}>
-							<TooltipTrigger asChild>
-								<Button
-									variant={activeTab === tabKey ? "secondary" : "ghost"}
-									size="icon"
-									aria-label={tab.label}
-									className={cn(
-										"shrink-0",
-										"h-8 w-8",
-										activeTab !== tabKey && "text-muted-foreground",
-									)}
-									onClick={() => setActiveTab(tabKey)}
-								>
-									<tab.icon />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent
-								side="right"
-								align="center"
-								variant="sidebar"
-								sideOffset={8}
-							>
-								<div className="text-foreground text-sm leading-none font-medium">
-									{tab.label}
-								</div>
-							</TooltipContent>
-						</Tooltip>
+						<button
+							key={tabKey}
+							type="button"
+							aria-label={tab.label}
+							aria-pressed={active}
+							onClick={() => setActiveTab(tabKey)}
+							className={cn(
+								"flex min-w-[52px] shrink-0 flex-col items-center gap-0.5 rounded-md px-1.5 py-1 transition-colors",
+								"[&_svg]:size-[18px]",
+								active
+									? "text-primary bg-primary/10"
+									: "text-muted-foreground hover:text-foreground hover:bg-accent/60",
+							)}
+						>
+							<tab.icon />
+							<span className="text-[10px] leading-tight font-medium whitespace-nowrap">
+								{tab.label}
+							</span>
+						</button>
 					);
 				})}
 			</div>
-
-			<FadeOverlay direction="top" show={showTopFade} />
-			<FadeOverlay direction="bottom" show={showBottomFade} />
+			<FadeOverlay side="left" show={showLeftFade} />
+			<FadeOverlay side="right" show={showRightFade} />
 		</div>
 	);
 }
 
-function FadeOverlay({
-	direction,
-	show,
-}: {
-	direction: "top" | "bottom";
-	show: boolean;
-}) {
+function FadeOverlay({ side, show }: { side: "left" | "right"; show: boolean }) {
+	if (!show) return null;
 	return (
 		<div
 			className={cn(
-				"pointer-events-none absolute right-0 left-0 h-6",
-				direction === "top" && show
-					? "from-background top-0 bg-linear-to-b to-transparent"
-					: "from-background bottom-0 bg-linear-to-t to-transparent",
+				"from-background pointer-events-none absolute top-0 bottom-0 w-6 to-transparent",
+				side === "left" ? "left-0 bg-linear-to-r" : "right-0 bg-linear-to-l",
 			)}
 		/>
 	);

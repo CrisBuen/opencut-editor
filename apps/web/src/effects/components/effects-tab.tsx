@@ -245,7 +245,10 @@ function EffectSection({
 	onToggle?: () => void;
 	onRemove?: () => void;
 }) {
-	const definition = effectsRegistry.get(effect.type);
+	const definition = effectsRegistry.tryGet(effect.type) ?? {
+		name: `${effect.type} (missing plugin)`,
+		params: [],
+	};
 
 	return (
 		<Section

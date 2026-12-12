@@ -1,4 +1,6 @@
-import type { SceneTracks, TimelineTrack } from "@/timeline";
+import type { SceneTracks, TimelineElement, TimelineTrack } from "@/timeline";
+import type { NodeTransition } from "@/motion/resolve";
+import { TICKS_PER_SECOND } from "@/wasm/media-time";
 import type { MediaAsset } from "@/media/types";
 import { RootNode } from "./nodes/root-node";
 import { VideoNode } from "./nodes/video-node";
@@ -19,6 +21,74 @@ import {
 } from "@/rendering";
 
 const PREVIEW_MAX_IMAGE_SIZE = 2048;
+
+/** Max gap (ticks) between two clips that still counts as a cut. */
+const CUT_TOLERANCE_TICKS = Math.round(TICKS_PER_SECOND / 60);
+
+interface TransitionLink {
+	transition?: NodeTransition;
+	extendStart?: number;
+	extendEnd?: number;
+}
+
+/**
+ * Finds transitions on a track. A transition lives on the incoming clip
+ * (`transitionIn`) and is centered on the cut with the previous clip, so both
+ * clips stay visible for half of the transition past the cut.
+ */
+function computeTransitionLinks(
+	elements: TimelineElement[],
+): Map<string, TransitionLink> {
+	const links = new Map<string, TransitionLink>();
+	const link = (id: string) => {
+		let entry = links.get(id);
+		if (!entry) {
+			entry = {};
+			links.set(id, entry);
+		}
+		return entry;
+	};
+
+	for (let index = 1; index < elements.length; index++) {
+		const current = elements[index];
+		const previous = elements[index - 1];
+		if (current.type !== "video" && current.type !== "image") continue;
+		if (previous.type !== "video" && previous.type !== "image") continue;
+		const transition = current.transitionIn;
+		if (!transition || transition.duration <= 0) continue;
+
+		const cutTime = current.startTime;
+		const previousEnd = previous.startTime + previous.duration;
+		if (Math.abs(previousEnd - cutTime) > CUT_TOLERANCE_TICKS) continue;
+
+		const maxTicks = Math.min(previous.duration, current.duration);
+		const duration = Math.min(
+			Math.round(transition.duration * TICKS_PER_SECOND),
+			maxTicks,
+		);
+		if (duration <= 0) continue;
+		const half = Math.round(duration / 2);
+
+		const outgoing = link(previous.id);
+		outgoing.transition = {
+			type: transition.type,
+			role: "out",
+			cutTime,
+			duration,
+		};
+		outgoing.extendEnd = half + (cutTime - previousEnd);
+
+		const incoming = link(current.id);
+		incoming.transition = {
+			type: transition.type,
+			role: "in",
+			cutTime,
+			duration,
+		};
+		incoming.extendStart = half;
+	}
+	return links;
+}
 
 function getVisibleSortedElements({ track }: { track: TimelineTrack }) {
 	return track.elements
@@ -45,8 +115,10 @@ function buildTrackNodes({
 
 	for (const track of tracks) {
 		const elements = getVisibleSortedElements({ track });
+		const transitionLinks = computeTransitionLinks(elements);
 
 		for (const element of elements) {
+			const transitionLink = transitionLinks.get(element.id) ?? {};
 			if (element.type === "effect") {
 				nodes.push(
 					new EffectLayerNode({
@@ -82,6 +154,8 @@ function buildTrackNodes({
 							blendMode: readBlendModeFromParams({ params: element.params }),
 							effects: element.effects ?? [],
 							masks: element.masks ?? [],
+							clipAnimations: element.clipAnimations,
+							...transitionLink,
 						}),
 					);
 				}
@@ -99,6 +173,8 @@ function buildTrackNodes({
 							blendMode: readBlendModeFromParams({ params: element.params }),
 							effects: element.effects ?? [],
 							masks: element.masks ?? [],
+							clipAnimations: element.clipAnimations,
+							...transitionLink,
 							...(isPreview && {
 								maxSourceSize: PREVIEW_MAX_IMAGE_SIZE,
 							}),
@@ -137,6 +213,7 @@ function buildTrackNodes({
 						opacity: readOpacityFromParams({ params: element.params }),
 						blendMode: readBlendModeFromParams({ params: element.params }),
 						effects: element.effects ?? [],
+						clipAnimations: element.clipAnimations,
 					}),
 				);
 			}
@@ -156,6 +233,7 @@ function buildTrackNodes({
 						blendMode: readBlendModeFromParams({ params: element.params }),
 						effects: element.effects ?? [],
 						masks: element.masks ?? [],
+						clipAnimations: element.clipAnimations,
 					}),
 				);
 			}

@@ -12,6 +12,8 @@ import {
 	Settings01Icon,
 	SlidersHorizontalIcon,
 	ColorsIcon,
+	SparklesIcon,
+	PuzzleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
@@ -22,8 +24,11 @@ export const TAB_KEYS = [
 	"stickers",
 	"effects",
 	"transitions",
-	"captions",
+	"filters",
 	"adjustment",
+	"animation",
+	"captions",
+	"plugins",
 	"settings",
 ] as const;
 
@@ -42,7 +47,7 @@ export const tabs = {
 	},
 	sounds: {
 		icon: createHugeiconsIcon({ icon: HeadphonesIcon }),
-		label: "Sounds",
+		label: "Audio",
 	},
 	text: {
 		icon: createHugeiconsIcon({ icon: TextIcon }),
@@ -60,13 +65,25 @@ export const tabs = {
 		icon: createHugeiconsIcon({ icon: ArrowRightDoubleIcon }),
 		label: "Transitions",
 	},
+	filters: {
+		icon: createHugeiconsIcon({ icon: ColorsIcon }),
+		label: "Filters",
+	},
+	adjustment: {
+		icon: createHugeiconsIcon({ icon: SlidersHorizontalIcon }),
+		label: "Adjust",
+	},
+	animation: {
+		icon: createHugeiconsIcon({ icon: SparklesIcon }),
+		label: "Animation",
+	},
 	captions: {
 		icon: createHugeiconsIcon({ icon: ClosedCaptionIcon }),
 		label: "Captions",
 	},
-	adjustment: {
-		icon: createHugeiconsIcon({ icon: SlidersHorizontalIcon }),
-		label: "Adjustment",
+	plugins: {
+		icon: createHugeiconsIcon({ icon: PuzzleIcon }),
+		label: "Plugins",
 	},
 	settings: {
 		icon: createHugeiconsIcon({ icon: Settings01Icon }),

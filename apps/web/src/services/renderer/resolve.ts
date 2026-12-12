@@ -1,3 +1,5 @@
+import { TICKS_PER_SECOND } from "@/wasm/media-time";
+import { applyClipAnimations, resolveTransitionPass } from "@/motion/resolve";
 import { mediaTimeToSeconds, roundMediaTime } from "@/wasm";
 import { getElementLocalTime } from "@/animation";
 import { resolveEffectParamsAtTime } from "@/animation/effect-param-channel";
@@ -39,10 +41,11 @@ import { ImageNode, loadImageSource } from "./nodes/image-node";
 import { StickerNode, loadStickerSource } from "./nodes/sticker-node";
 import { TextNode, type ResolvedTextNodeState } from "./nodes/text-node";
 import { VideoNode } from "./nodes/video-node";
-import type {
-	ResolvedVisualNodeState,
-	ResolvedVisualSourceNodeState,
-	VisualNodeParams,
+import {
+	isWithinVisibleWindow,
+	type ResolvedVisualNodeState,
+	type ResolvedVisualSourceNodeState,
+	type VisualNodeParams,
 } from "./nodes/visual-node";
 
 type ResolveContext = {
@@ -118,14 +121,18 @@ function resolveEffectPassGroups({
 				animations,
 				localTime,
 			});
-			const definition = effectsRegistry.get(effect.type);
+			const definition = effectsRegistry.tryGet(effect.type);
+			// Effects from an uninstalled plugin are skipped instead of crashing.
+			if (!definition) return [];
 			return resolveEffectPasses({
 				definition,
 				effectParams: resolvedParams,
 				width,
 				height,
+				time: localTime / TICKS_PER_SECOND,
 			});
-		});
+		})
+		.filter((group) => group.length > 0);
 }
 
 function resolveVisualState({
@@ -140,7 +147,7 @@ function resolveVisualState({
 	sourceHeight: number;
 }): ResolvedVisualNodeState | null {
 	const clipTime = context.time - params.timeOffset;
-	if (clipTime < 0 || clipTime >= params.duration) {
+	if (!isWithinVisibleWindow({ params, clipTime })) {
 		return null;
 	}
 
@@ -149,15 +156,34 @@ function resolveVisualState({
 		elementStartTime: params.timeOffset,
 		elementDuration: params.duration,
 	});
-	const transform = resolveTransformAtTime({
+	const keyframedTransform = resolveTransformAtTime({
 		baseTransform: params.transform,
 		animations: params.animations,
 		localTime,
 	});
-	const opacity = resolveOpacityAtTime({
+	const keyframedOpacity = resolveOpacityAtTime({
 		baseOpacity: params.opacity,
 		animations: params.animations,
 		localTime,
+	});
+	// Measure In/Out animations over the whole visible span, so they include
+	// the part of the clip shown during a transition.
+	const extendStart = params.extendStart ?? 0;
+	const visibleDuration = params.duration + extendStart + (params.extendEnd ?? 0);
+	const motion = applyClipAnimations({
+		animations: params.clipAnimations,
+		clipTime: (clipTime + extendStart) / TICKS_PER_SECOND,
+		clipDuration: visibleDuration / TICKS_PER_SECOND,
+		transform: keyframedTransform,
+		opacity: keyframedOpacity,
+		canvasWidth: context.renderer.width,
+		canvasHeight: context.renderer.height,
+	});
+	const transform = motion.transform;
+	const opacity = motion.opacity;
+	const transitionPass = resolveTransitionPass({
+		transition: params.transition,
+		time: context.time,
 	});
 	const containScale = Math.min(
 		context.renderer.width / sourceWidth,
@@ -174,14 +200,42 @@ function resolveVisualState({
 		localTime,
 		transform,
 		opacity,
-		effectPasses: resolveEffectPassGroups({
-			effects: params.effects,
-			animations: params.animations,
-			localTime,
-			width: effectWidth,
-			height: effectHeight,
-		}),
+		effectPasses: [
+			...resolveEffectPassGroups({
+				effects: params.effects,
+				animations: params.animations,
+				localTime,
+				width: effectWidth,
+				height: effectHeight,
+			}),
+			...motion.passes,
+			...(transitionPass ? [transitionPass] : []),
+		],
 	};
+}
+
+/**
+ * Source time for a video frame. During a transition a clip is shown slightly
+ * before its start / after its end: real frames are used when the media has
+ * them (trimmed handles), otherwise the first / last frame is held.
+ */
+function getTransitionAwareSourceTime({
+	params,
+	clipTime,
+}: {
+	params: VideoNode["params"];
+	clipTime: number;
+}): number {
+	const lastTick = Math.max(0, params.duration - 1);
+	if (params.retime) {
+		const clamped = Math.min(Math.max(clipTime, 0), lastTick);
+		return (
+			params.trimStart +
+			getSourceTimeAtClipTime({ clipTime: clamped, retime: params.retime })
+		);
+	}
+	const sourceEnd = params.trimStart + params.duration + params.trimEnd - 1;
+	return Math.min(Math.max(params.trimStart + clipTime, 0), Math.max(0, sourceEnd));
 }
 
 async function resolveVideoNode({
@@ -192,16 +246,14 @@ async function resolveVideoNode({
 	context: ResolveContext;
 }): Promise<ResolvedVisualSourceNodeState | null> {
 	const clipTime = context.time - node.params.timeOffset;
-	if (clipTime < 0 || clipTime >= node.params.duration) {
+	if (!isWithinVisibleWindow({ params: node.params, clipTime })) {
 		return null;
 	}
 
-	const sourceTimeTicks =
-		node.params.trimStart +
-		getSourceTimeAtClipTime({
-			clipTime,
-			retime: node.params.retime,
-		});
+	const sourceTimeTicks = getTransitionAwareSourceTime({
+		params: node.params,
+		clipTime,
+	});
 	const frame = await videoCache.getFrameAt({
 		mediaId: node.params.mediaId,
 		file: node.params.file,
@@ -332,8 +384,10 @@ function resolveTextNode({
 		elementDuration: node.params.duration,
 	});
 	const background = buildTextBackgroundFromElement({ element: node.params });
-
-	return {
+	const textMotion = applyClipAnimations({
+		animations: node.params.clipAnimations,
+		clipTime: (context.time - node.params.startTime) / TICKS_PER_SECOND,
+		clipDuration: node.params.duration / TICKS_PER_SECOND,
 		transform: resolveTransformAtTime({
 			baseTransform: node.params.transform,
 			animations: node.params.animations,
@@ -344,6 +398,13 @@ function resolveTextNode({
 			animations: node.params.animations,
 			localTime,
 		}),
+		canvasWidth: context.renderer.width,
+		canvasHeight: context.renderer.height,
+	});
+
+	return {
+		transform: textMotion.transform,
+		opacity: textMotion.opacity,
 		textColor: resolveColorAtTime({
 			baseColor:
 				typeof node.params.params.color === "string"
@@ -359,13 +420,16 @@ function resolveTextNode({
 			propertyPath: "background.color",
 			localTime,
 		}),
-		effectPasses: resolveEffectPassGroups({
-			effects: node.params.effects,
-			animations: node.params.animations,
-			localTime,
-			width: context.renderer.width,
-			height: context.renderer.height,
-		}),
+		effectPasses: [
+			...resolveEffectPassGroups({
+				effects: node.params.effects,
+				animations: node.params.animations,
+				localTime,
+				width: context.renderer.width,
+				height: context.renderer.height,
+			}),
+			...textMotion.passes,
+		],
 		measuredText: measureTextElement({
 			element: node.params,
 			canvasHeight: node.params.canvasHeight,
@@ -462,12 +526,16 @@ function resolveEffectLayerNode({
 		return null;
 	}
 
-	const definition = effectsRegistry.get(node.params.effectType);
+	const definition = effectsRegistry.tryGet(node.params.effectType);
+	if (!definition) {
+		return null;
+	}
 	const passes = resolveEffectPasses({
 		definition,
 		effectParams: node.params.effectParams,
 		width: context.renderer.width,
 		height: context.renderer.height,
+		time: (time - node.params.timeOffset) / TICKS_PER_SECOND,
 	});
 	if (passes.length === 0) {
 		return null;

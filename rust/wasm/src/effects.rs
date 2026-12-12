@@ -32,6 +32,18 @@ struct EffectUniformInput {
     value: Vec<f32>,
 }
 
+/// Registers (or replaces) a generic effect shader at runtime. The body must
+/// define `fn effect(uv: vec2f) -> vec4f`. Used by the plugin system.
+#[wasm_bindgen(js_name = registerEffectShader)]
+pub fn register_effect_shader(id: String, body: String) -> Result<(), JsValue> {
+    effects::register_effect_shader(&id, &body).map_err(|error| JsValue::from_str(&error))
+}
+
+#[wasm_bindgen(js_name = hasEffectShader)]
+pub fn has_effect_shader(id: String) -> bool {
+    effects::has_effect_shader(&id)
+}
+
 #[wasm_bindgen(js_name = applyEffectPasses)]
 pub fn apply_effect_passes(options: JsValue) -> Result<wgpu::web_sys::OffscreenCanvas, JsValue> {
     let ApplyEffectPassesOptions {
