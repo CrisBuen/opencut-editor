@@ -1,0 +1,14 @@
+{
+  "name": "opencut-editor-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:web": "cd ../apps/web && node scripts/build-desktop.mjs",
+    "dev": "tauri dev",
+    "build": "npm run build:web && tauri build",
+    "icon": "tauri icon icon-source.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

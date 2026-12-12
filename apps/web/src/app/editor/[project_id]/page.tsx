@@ -37,7 +37,12 @@ import {
 
 export default function Editor() {
 	const params = useParams();
-	const projectId = params.project_id as string;
+	// The desktop app serves one prebuilt editor page for every project, so
+	// the real id comes from the address bar rather than the build params.
+	const projectId =
+		(typeof window !== "undefined"
+			? decodeURIComponent(window.location.pathname.split("/")[2] ?? "")
+			: "") || (params.project_id as string);
 
 	return (
 		<MobileGate>

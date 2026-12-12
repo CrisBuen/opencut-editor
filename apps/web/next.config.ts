@@ -2,14 +2,19 @@ import type { NextConfig } from "next";
 import { withBotId } from "botid/next/config";
 import { withContentCollections } from "@content-collections/next";
 
+const isDesktopExport = process.env.NEXT_OUTPUT === "export";
+
 const nextConfig: NextConfig = {
 	compiler: {
 		removeConsole: process.env.NODE_ENV === "production",
 	},
 	reactStrictMode: true,
 	productionBrowserSourceMaps: true,
-	output: "standalone",
+	// `export` is used by the desktop app (scripts/build-desktop.mjs).
+	output: isDesktopExport ? "export" : "standalone",
+	trailingSlash: false,
 	images: {
+		unoptimized: isDesktopExport,
 		remotePatterns: [
 			{
 				protocol: "https",
@@ -51,4 +56,6 @@ const nextConfig: NextConfig = {
 	},
 };
 
-export default withContentCollections(withBotId(nextConfig));
+export default isDesktopExport
+	? withContentCollections(nextConfig)
+	: withContentCollections(withBotId(nextConfig));
