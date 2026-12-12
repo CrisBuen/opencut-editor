@@ -1,0 +1,77 @@
+name: Desktop release
+
+# Push a tag like v1.0.1 to build the Windows installer and publish it as a
+# GitHub Release. Installed apps pick it up through latest.json.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: "postgresql://opencut:opencut@localhost:5432/opencut"
+      BETTER_AUTH_SECRET: "desktop"
+      NEXT_PUBLIC_SITE_URL: "http://opencut.localhost"
+      NEXT_PUBLIC_MARBLE_API_URL: "https://api.marblecms.com"
+      UPSTASH_REDIS_REST_URL: "http://localhost:8079"
+      UPSTASH_REDIS_REST_TOKEN: "desktop"
+      MARBLE_WORKSPACE_KEY: "desktop"
+      FREESOUND_CLIENT_ID: "desktop"
+      FREESOUND_API_KEY: "desktop"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            desktop-tauri/src-tauri -> target
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
+
+      - name: Build Rust/WASM engine
+        run: wasm-pack build rust/wasm --target bundler --out-dir pkg
+
+      - name: Install web dependencies
+        run: bun install
+
+      - name: Build static editor
+        working-directory: apps/web
+        run: node scripts/build-desktop.mjs
+
+      - name: Install Tauri CLI
+        working-directory: desktop-tauri
+        run: npm ci
+
+      - name: Build installer and publish release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        with:
+          projectPath: desktop-tauri
+          tauriScript: npx tauri
+          tagName: ${{ github.ref_name }}
+          releaseName: "OpenCut Editor ${{ github.ref_name }}"
+          releaseBody: "Descarga el archivo .exe de abajo para instalar. Si ya la tienes instalada, se actualiza sola."
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
