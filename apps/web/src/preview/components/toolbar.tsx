@@ -21,6 +21,10 @@ import {
 	SelectSeparator,
 } from "@/components/ui/select";
 import { PREVIEW_ZOOM_PRESETS } from "@/preview/zoom";
+import {
+	isCompatRenderEnabled,
+	setCompatRenderEnabled,
+} from "@/services/renderer/compositor/active-compositor";
 import { usePreviewViewport } from "./preview-viewport";
 import { GridPopover } from "./guide-popover";
 import { usePreviewStore } from "@/preview/preview-store";
@@ -105,6 +109,10 @@ function ZoomSelect() {
 	const displayLabel = isAtFit ? "Ajustar" : `${zoomPercent}%`;
 
 	const onValueChange = (value: string) => {
+		if (value === "compat") {
+			setCompatRenderEnabled(!isCompatRenderEnabled());
+			return;
+		}
 		if (value === "fit") {
 			fitToScreen();
 		} else {
@@ -126,6 +134,13 @@ function ZoomSelect() {
 						{preset}%
 					</SelectItem>
 				))}
+				<SelectSeparator />
+				<SelectItem
+					value="compat"
+					title="Úsalo si la vista previa se ve negra: dibuja sin la GPU (los efectos de GPU no se aplican)."
+				>
+					{isCompatRenderEnabled() ? "Desactivar modo compatible" : "Modo compatible (sin GPU)"}
+				</SelectItem>
 			</SelectContent>
 		</Select>
 	);

@@ -110,7 +110,7 @@ function DegradedRendererBanner() {
 
 	return (
 		<div className="bg-accent border-b h-9 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-			<span>Para una mejor experiencia, abre OpenCut en Chrome.</span>
+			<span>Tu tarjeta gráfica no está disponible: la vista previa usa el modo compatible y los efectos de GPU no se aplican.</span>
 			<Button
 				variant="text"
 				size="icon"

@@ -2,7 +2,7 @@ import type { FrameRate } from "opencut-wasm";
 import type { AnyBaseNode } from "./nodes/base-node";
 import { createCanvasSurface } from "./canvas-utils";
 import { buildFrameDescriptor } from "./compositor/frame-descriptor";
-import { wasmCompositor } from "./compositor/wasm-compositor";
+import { activeCompositor as wasmCompositor } from "./compositor/active-compositor";
 import { resolveRenderTree } from "./resolve";
 import {
 	measureSpanAsync,
