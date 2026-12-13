@@ -124,12 +124,14 @@ export function buildWaveformSampleBuckets({
 			getSourceTimeAtClipTime({
 				clipTime: clipStartSec,
 				retime,
+				inSeconds: true,
 			});
 		const sourceBucketEndSec =
 			sourceStartSec +
 			getSourceTimeAtClipTime({
 				clipTime: clipEndSec,
 				retime,
+				inSeconds: true,
 			});
 
 		return {

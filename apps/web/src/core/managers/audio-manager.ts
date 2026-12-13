@@ -1,3 +1,4 @@
+import { applyVoiceEffect, getVoiceEffectConfig } from "@/voice";
 import type { EditorCore } from "@/core";
 import { TICKS_PER_SECOND } from "@/wasm";
 import { clampRetimeRate, shouldMaintainPitch } from "@/retime/rate";
@@ -263,6 +264,7 @@ export class AudioManager {
 			getSourceTimeAtClipTime({
 				clipTime: iteratorStartTime - clip.startTime,
 				retime: clip.retime,
+				inSeconds: true,
 			});
 
 		const iterator = sink.buffers(sourceStartTime);
@@ -278,6 +280,7 @@ export class AudioManager {
 				getClipTimeAtSourceTime({
 					sourceTime: timestamp - clip.trimStart,
 					retime: clip.retime,
+					inSeconds: true,
 				});
 			if (timelineTime >= clipEnd) break;
 
@@ -461,6 +464,7 @@ export class AudioManager {
 	}): boolean {
 		return (
 			this.hasCurveRetime({ clip }) ||
+			Boolean(getVoiceEffectConfig(clip.timelineElement)) ||
 			hasAnimatedVolume({ element: clip.timelineElement }) ||
 			shouldMaintainPitch({
 				rate: clip.retime?.rate ?? 1,
@@ -470,8 +474,7 @@ export class AudioManager {
 	}
 
 	private hasCurveRetime({ clip }: { clip: AudioClipSource }): boolean {
-		const mode = (clip.retime as { mode?: unknown } | undefined)?.mode;
-		return mode === "curve";
+		return Boolean(clip.retime?.curve);
 	}
 
 	private scheduleClipGainAutomation({
@@ -530,6 +533,7 @@ export class AudioManager {
 			trimStart: clip.trimStart,
 			trimEnd: clip.trimEnd,
 			retime: clip.retime ?? null,
+			voice: getVoiceEffectConfig(clip.timelineElement) ?? null,
 		});
 	}
 
@@ -555,13 +559,17 @@ export class AudioManager {
 				return null;
 			}
 
-			return await renderRetimedBuffer({
+			const retimed = await renderRetimedBuffer({
 				audioContext,
 				sourceBuffer: decodedBuffer,
 				trimStart: clip.trimStart,
 				clipDuration: clip.duration,
 				retime: clip.retime,
 				maintainPitch: clip.retime?.maintainPitch === true,
+			});
+			return await applyVoiceEffect({
+				buffer: retimed,
+				effect: getVoiceEffectConfig(clip.timelineElement),
 			});
 		})();
 

@@ -62,6 +62,9 @@ const deriveRules: ElementUpdateRule[] = [
 				0,
 				sourceDuration - element.trimStart - element.trimEnd,
 			);
+			if (nextRetime?.curve) {
+				nextRetime.curve = { ...nextRetime.curve, span: visibleSourceSpan };
+			}
 			const nextDuration = roundMediaTime({
 				time: getTimelineDurationForSourceSpan({
 					sourceSpan: visibleSourceSpan,

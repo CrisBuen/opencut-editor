@@ -21,11 +21,13 @@ import {
 	MusicNote03Icon,
 	MagicWand05Icon,
 	DashboardSpeed02Icon,
+	Mic01Icon,
 } from "@hugeicons/core-free-icons";
 import { ElementParamsTab } from "./components/element-params-tab";
 import { ClipEffectsTab, StandaloneEffectTab } from "@/effects/components/effects-tab";
 import { MasksTab } from "@/masks/components/masks-tab";
 import { SpeedTab } from "@/speed/components/speed-tab";
+import { VoiceTab } from "@/voice/components/voice-tab";
 import { GraphicTab } from "@/graphics/components/graphic-tab";
 import { OcShapesIcon } from "@/components/icons";
 
@@ -132,6 +134,19 @@ function buildAudioTab({
 				sectionKey="audio"
 			/>
 		),
+	};
+}
+
+function buildVoiceTab({
+	element,
+}: {
+	element: AudioElement | VideoElement;
+}): PropertiesTabDef {
+	return {
+		id: "voice",
+		label: "Modificador de voz",
+		icon: <HugeiconsIcon icon={Mic01Icon} size={16} />,
+		content: ({ trackId }) => <VoiceTab element={element} trackId={trackId} />,
 	};
 }
 
@@ -247,7 +262,9 @@ function getVideoConfig({
 		defaultTab: "transform",
 		tabs: [
 			buildTransformTab({ element }),
-			...(showAudioTab ? [buildAudioTab({ element })] : []),
+			...(showAudioTab
+				? [buildAudioTab({ element }), buildVoiceTab({ element })]
+				: []),
 			buildSpeedTab({ element }),
 			buildBlendingTab({ element }),
 			buildMasksTab({ element }),
@@ -311,7 +328,11 @@ function getAudioConfig({
 }): ElementPropertiesConfig {
 	return {
 		defaultTab: "audio",
-		tabs: [buildAudioTab({ element }), buildSpeedTab({ element })],
+		tabs: [
+			buildAudioTab({ element }),
+			buildVoiceTab({ element }),
+			buildSpeedTab({ element }),
+		],
 	};
 }
 

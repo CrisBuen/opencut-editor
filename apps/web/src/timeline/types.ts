@@ -80,15 +80,38 @@ export interface SceneTracks {
 	audio: AudioTrack[];
 }
 
+export interface RetimeCurvePoint {
+	/** Position inside the clip, 0..1. */
+	x: number;
+	/** Speed multiplier at that position, 0.1..10. */
+	y: number;
+}
+
+export interface RetimeCurve {
+	points: RetimeCurvePoint[];
+	/** Source seconds the curve spans; set when the retime is applied. */
+	span: number;
+	preset?: string;
+}
+
+export interface VoiceEffectConfig {
+	/** Id from the voice effect catalog. */
+	id: string;
+	/** 0..100, wet/dry amount. */
+	strength: number;
+}
+
 export interface RetimeConfig {
 	rate: number;
 	maintainPitch?: boolean;
+	curve?: RetimeCurve;
 }
 
 interface BaseAudioElement extends BaseTimelineElement {
 	type: "audio";
 	buffer?: AudioBuffer;
 	retime?: RetimeConfig;
+	voiceEffect?: VoiceEffectConfig;
 }
 
 export interface UploadAudioElement extends BaseAudioElement {
@@ -121,6 +144,7 @@ export interface VideoElement extends BaseTimelineElement {
 	isSourceAudioEnabled?: boolean;
 	hidden?: boolean;
 	retime?: RetimeConfig;
+	voiceEffect?: VoiceEffectConfig;
 	effects?: Effect[];
 	masks?: Mask[];
 	clipAnimations?: ClipAnimations;

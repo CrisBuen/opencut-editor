@@ -1,4 +1,13 @@
-import { useRef } from "react";
+import { TICKS_PER_SECOND } from "@/wasm/media-time";
+import { useRef, useState } from "react";
+import { SpeedCurveEditor } from "./speed-curve-editor";
+import {
+	SPEED_CURVE_PRESETS,
+	getSourceTimeAtClipTime,
+	getTimelineDurationForSourceSpan,
+} from "@/retime";
+import type { RetimeConfig, RetimeCurvePoint } from "@/timeline";
+import { cn } from "@/utils/ui";
 import { useEditor } from "@/editor/use-editor";
 import { NumberField } from "@/components/ui/number-field";
 import { Switch } from "@/components/ui/switch";
@@ -71,6 +80,7 @@ export function SpeedTab({
 	const isPitchPreserveAvailable = canMaintainPitch({ rate });
 	const maintainPitch = element.retime?.maintainPitch ?? false;
 	const pendingRateRef = useRef(rate);
+	const [, forceRender] = useState(0);
 
 	const commitRetime = ({
 		rate: nextRate,
@@ -108,12 +118,79 @@ export function SpeedTab({
 		},
 	});
 
+	const curve = element.retime?.curve;
+	const sourceSpan = getSourceTimeAtClipTime({
+		clipTime: element.duration,
+		retime: element.retime,
+	});
+	const buildCurveRetime = ({
+		points,
+		preset,
+	}: {
+		points: RetimeCurvePoint[];
+		preset: string;
+	}): RetimeConfig => ({
+		rate: 1,
+		curve: { points, span: sourceSpan, preset },
+	});
+	const applyCurve = (points: RetimeCurvePoint[] | null, preset: string) => {
+		editor.timeline.updateElementRetime({
+			trackId,
+			elementId: element.id,
+			retime: points ? buildCurveRetime({ points, preset }) : undefined,
+		});
+	};
+	const previewCurve = (points: RetimeCurvePoint[]) => {
+		editor.timeline.previewElements({
+			updates: [
+				{
+					trackId,
+					elementId: element.id,
+					updates: {
+						retime: buildCurveRetime({ points, preset: "custom" }),
+					},
+				},
+			],
+		});
+	};
+	const curveDuration = curve
+		? element.duration
+		: getTimelineDurationForSourceSpan({ sourceSpan, retime: undefined });
+	const modeRef = useRef<"normal" | "curve">(curve ? "curve" : "normal");
+	if (curve) modeRef.current = "curve";
+	const mode = modeRef.current;
+	const setMode = (next: "normal" | "curve") => {
+		modeRef.current = next;
+		if (next === "normal" && curve) {
+			applyCurve(null, "");
+		} else {
+			editor.timeline.previewElements({ updates: [] });
+			forceRender((n) => n + 1);
+		}
+	};
+
 	return (
 		<Section collapsible sectionKey={`${element.id}:speed`}>
 			<SectionHeader>
 				<SectionTitle>Velocidad</SectionTitle>
 			</SectionHeader>
 			<SectionContent>
+				<div className="bg-muted/50 mb-3 grid grid-cols-2 gap-1 rounded-md p-1">
+					{(["normal", "curve"] as const).map((m) => (
+						<button
+							key={m}
+							type="button"
+							onClick={() => setMode(m)}
+							className={cn(
+								"rounded px-2 py-1 text-xs",
+								mode === m ? "bg-background text-foreground shadow-sm" : "text-muted-foreground",
+							)}
+						>
+							{m === "normal" ? "Estándar" : "Curva"}
+						</button>
+					))}
+				</div>
+				{mode === "normal" ? (
 				<SectionFields>
 					<SectionField label="Velocidad">
 						<NumberField
@@ -150,7 +227,85 @@ export function SpeedTab({
 						/>
 					</div>
 				</SectionFields>
+				) : (
+					<div className="flex flex-col gap-3">
+						<div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-2">
+							<button
+								type="button"
+								onClick={() => applyCurve(null, "")}
+								className={cn(
+									"rounded-md border px-1 py-2 text-[11px]",
+									!curve ? "border-primary text-primary" : "border-border",
+								)}
+							>
+								Ninguno
+							</button>
+							{SPEED_CURVE_PRESETS.map((preset) => (
+								<button
+									key={preset.id}
+									type="button"
+									onClick={() => applyCurve(preset.points, preset.id)}
+									className={cn(
+										"flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-[11px]",
+										curve?.preset === preset.id ? "border-primary text-primary" : "border-border",
+									)}
+								>
+									<CurveThumb points={preset.points} />
+									<span className="line-clamp-2 leading-tight">{preset.name}</span>
+								</button>
+							))}
+						</div>
+						{curve ? (
+							<>
+								<div className="text-muted-foreground flex justify-between text-xs">
+									<span>Duración</span>
+									<span>
+										{(sourceSpan / TICKS_PER_SECOND).toFixed(1)}s →{" "}
+										{(curveDuration / TICKS_PER_SECOND).toFixed(1)}s
+									</span>
+								</div>
+								<SpeedCurveEditor
+									points={curve.points}
+									onPreview={previewCurve}
+									onCommit={(points) => applyCurve(points, "custom")}
+								/>
+								<button
+									type="button"
+									className="text-muted-foreground hover:text-foreground self-end text-xs"
+									onClick={() =>
+										applyCurve(
+											SPEED_CURVE_PRESETS.find((p) => p.id === curve.preset)?.points ??
+												SPEED_CURVE_PRESETS[0].points,
+											curve.preset ?? "custom",
+										)
+									}
+								>
+									Restablecer
+								</button>
+							</>
+						) : (
+							<p className="text-muted-foreground text-xs">
+								Elige una curva para cambiar la velocidad a lo largo del clip.
+							</p>
+						)}
+					</div>
+				)}
 			</SectionContent>
 		</Section>
+	);
+}
+
+function CurveThumb({ points }: { points: RetimeCurvePoint[] }) {
+	const d = points
+		.map((p, i) => {
+			const x = 2 + p.x * 36;
+			const y = 12 - (Math.log10(p.y) * 10);
+			return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+		})
+		.join(" ");
+	return (
+		<svg viewBox="0 0 40 24" className="h-5 w-9">
+			<path d={d} fill="none" stroke="currentColor" strokeWidth={1.5} />
+		</svg>
 	);
 }
