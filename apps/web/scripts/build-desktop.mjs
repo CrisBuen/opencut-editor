@@ -24,6 +24,8 @@ try {
 		moved.push([to, from]);
 	}
 	rmSync(path.join(root, "out"), { recursive: true, force: true });
+	// Stale route types from a regular web build reference the excluded pages.
+	rmSync(path.join(root, ".next"), { recursive: true, force: true });
 	execSync("bunx next build", {
 		cwd: root,
 		stdio: "inherit",

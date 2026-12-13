@@ -6,27 +6,27 @@ import type {
 export const TRANSCRIPTION_MODELS: TranscriptionModel[] = [
 	{
 		id: "whisper-tiny",
-		name: "Tiny",
+		name: "Diminuto",
 		huggingFaceId: "onnx-community/whisper-tiny",
-		description: "Fastest, lower accuracy",
+		description: "Más rápido, menos preciso",
 	},
 	{
 		id: "whisper-small",
-		name: "Small",
+		name: "Pequeño",
 		huggingFaceId: "onnx-community/whisper-small",
-		description: "Good balance of speed and accuracy",
+		description: "Buen equilibrio entre velocidad y precisión",
 	},
 	{
 		id: "whisper-medium",
-		name: "Medium",
+		name: "Medio",
 		huggingFaceId: "onnx-community/whisper-medium",
-		description: "Higher accuracy, slower",
+		description: "Más preciso, más lento",
 	},
 	{
 		id: "whisper-large-v3-turbo",
 		name: "Large v3 Turbo",
 		huggingFaceId: "onnx-community/whisper-large-v3-turbo",
-		description: "Best accuracy, requires WebGPU for good performance",
+		description: "Máxima precisión, requiere WebGPU para ir fluido",
 	},
 ];
 

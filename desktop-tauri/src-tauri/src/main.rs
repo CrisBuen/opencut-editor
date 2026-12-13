@@ -93,7 +93,9 @@ fn serve(root: &Path, request: &Request<Vec<u8>>) -> Response<Cow<'static, [u8]>
     let cache = if path.starts_with("/_next/static/") {
         "public, max-age=31536000, immutable"
     } else {
-        "no-cache"
+        // Pages and other unhashed files must never come from the WebView
+        // cache, or an update would keep showing the previous version.
+        "no-store"
     };
     Response::builder()
         .status(status)
@@ -112,6 +114,23 @@ fn app_url() -> &'static str {
     } else {
         "opencut://localhost/projects"
     }
+}
+
+/// After an update, drop the WebView's HTTP cache so no page from the old
+/// version is reused. Projects live in IndexedDB, which is left untouched.
+fn clear_http_cache_after_update(app: &AppHandle) {
+    let Ok(dir) = app.path().app_local_data_dir() else { return };
+    let marker = dir.join("last-version");
+    let current = app.package_info().version.to_string();
+    if std::fs::read_to_string(&marker).ok().as_deref() == Some(current.as_str()) {
+        return;
+    }
+    let profile = dir.join("EBWebView").join("Default");
+    for cache in ["Cache", "Code Cache"] {
+        let _ = std::fs::remove_dir_all(profile.join(cache));
+    }
+    let _ = std::fs::create_dir_all(&dir);
+    let _ = std::fs::write(&marker, current);
 }
 
 async fn check_for_update(app: &AppHandle, manual: bool) {
@@ -172,6 +191,7 @@ fn main() {
             serve(&root, &request)
         })
         .setup(|app| {
+            clear_http_cache_after_update(app.handle());
             let url = app_url().parse().expect("valid app url");
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                 .title(format!("OpenCut Editor {}", app.package_info().version))

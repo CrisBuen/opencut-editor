@@ -73,7 +73,7 @@ export function Header() {
 								}}
 							>
 								<HugeiconsIcon icon={Copy01Icon} />
-								Copy SVG
+								Copiar SVG
 							</ContextMenuItem>
 							<ContextMenuItem
 								onClick={() => {
@@ -84,7 +84,7 @@ export function Header() {
 								}}
 							>
 								<HugeiconsIcon icon={Download01Icon} />
-								Download SVG
+								Descargar SVG
 							</ContextMenuItem>
 							<Link href="/brand">
 								<ContextMenuItem>
@@ -126,7 +126,7 @@ export function Header() {
 						</Link>
 						<Link href="/projects">
 							<Button className="text-sm">
-								Projects
+								Proyectos
 								<ArrowRight className="size-4" />
 							</Button>
 						</Link>
@@ -143,7 +143,7 @@ export function Header() {
 					<div className="relative h-full">
 						<button
 							type="button"
-							aria-label="Close menu"
+							aria-label="Cerrar menú"
 							className="absolute inset-0"
 							onClick={closeMenu}
 							onKeyDown={(event) => {

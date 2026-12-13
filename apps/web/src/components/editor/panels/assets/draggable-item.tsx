@@ -187,7 +187,7 @@ export function DraggableItem({
 								{shouldShowPlusOnDrag && (
 									<PlusButton
 										onClick={handleAddToTimeline}
-										tooltipText="Add to timeline or drag to position"
+										tooltipText="Añade a la línea de tiempo o arrastra para colocar"
 									/>
 								)}
 							</AspectRatio>

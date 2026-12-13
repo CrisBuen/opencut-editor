@@ -47,7 +47,7 @@ export interface EffectDefinition {
 	params: ParamDefinition[];
 	renderer: EffectRendererConfig;
 	category?: EffectCategory;
-	/** Sub-group inside its tab, e.g. "Retro" or "Distortion". */
+	/** Sub-group inside its tab, e.g. "Retro" or "Distorsión". */
 	group?: string;
 	/** Set for effects that change over time, so previews can animate. */
 	animated?: boolean;

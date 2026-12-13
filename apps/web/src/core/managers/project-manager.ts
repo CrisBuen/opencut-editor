@@ -80,7 +80,7 @@ export class ProjectManager {
 	}
 
 	async createNewProject({ name }: { name: string }): Promise<string> {
-		const mainScene = buildDefaultScene({ name: "Main scene", isMain: true });
+		const mainScene = buildDefaultScene({ name: "Escena principal", isMain: true });
 		const newProject: TProject = {
 			metadata: {
 				id: generateUUID(),
@@ -120,7 +120,7 @@ export class ProjectManager {
 
 			return newProject.metadata.id;
 		} catch (error) {
-			toast.error("Failed to save new project");
+			toast.error("No se pudo guardar el proyecto");
 			throw error;
 		}
 	}
@@ -325,8 +325,8 @@ export class ProjectManager {
 		try {
 			const result = await storageService.loadProject({ id });
 			if (!result) {
-				toast.error("Project not found", {
-					description: "Please try again",
+				toast.error("Proyecto no encontrado", {
+					description: "Inténtalo de nuevo",
 				});
 				return;
 			}
@@ -350,9 +350,9 @@ export class ProjectManager {
 			this.updateMetadata(updatedProject);
 		} catch (error) {
 			console.error("Failed to rename project:", error);
-			toast.error("Failed to rename project", {
+			toast.error("No se pudo renombrar el proyecto", {
 				description:
-					error instanceof Error ? error.message : "Please try again",
+					error instanceof Error ? error.message : "Inténtalo de nuevo",
 			});
 		}
 	}
@@ -383,12 +383,12 @@ export class ProjectManager {
 			if (missingProjectIds.length > 0) {
 				toast.error(
 					missingProjectIds.length === 1
-						? "Project not found"
+						? "Proyecto no encontrado"
 						: "Projects not found",
 					{
 						description:
 							missingProjectIds.length === 1
-								? "Please try again"
+								? "Inténtalo de nuevo"
 								: "Some projects could not be found",
 					},
 				);
@@ -475,9 +475,9 @@ export class ProjectManager {
 			return duplicationPlans.map((plan) => plan.newProjectId);
 		} catch (error) {
 			console.error("Failed to duplicate projects:", error);
-			toast.error("Failed to duplicate projects", {
+			toast.error("No se pudieron duplicar los proyectos", {
 				description:
-					error instanceof Error ? error.message : "Please try again",
+					error instanceof Error ? error.message : "Inténtalo de nuevo",
 			});
 			throw error;
 		}
@@ -593,7 +593,7 @@ export class ProjectManager {
 
 	getActive(): TProject {
 		if (!this.active) {
-			throw new Error("No active project");
+			throw new Error("No hay proyecto activo");
 		}
 		return this.active;
 	}

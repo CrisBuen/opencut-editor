@@ -23,9 +23,9 @@ import type {
 } from "../types";
 
 const KIND_LABELS: Record<ClipAnimationKind, string> = {
-	in: "In",
-	out: "Out",
-	loop: "Combo / Loop",
+	in: "Entrada",
+	out: "Salida",
+	loop: "Combo / Bucle",
 };
 
 const DEFAULT_DURATION: Record<ClipAnimationKind, number> = {
@@ -73,7 +73,7 @@ export function AnimationsView() {
 	};
 
 	return (
-		<PanelView title="Animation">
+		<PanelView title="Animación">
 			<div className="bg-accent/60 mb-3 grid grid-cols-3 gap-1 rounded-md p-1">
 				{(Object.keys(KIND_LABELS) as ClipAnimationKind[]).map((key) => (
 					<button
@@ -95,8 +95,8 @@ export function AnimationsView() {
 
 			{!canAnimate ? (
 				<EmptyHint
-					title="Select a clip"
-					description="Pick a video, image, text, sticker or shape on the timeline to animate it."
+					title="Selecciona un clip"
+					description="Selecciona un video, imagen, texto, sticker o forma en la línea de tiempo para animarlo."
 				/>
 			) : (
 				<>
@@ -105,7 +105,7 @@ export function AnimationsView() {
 							<div className="flex items-center justify-between text-[11px]">
 								<span>{clipAnimationsRegistry.tryGet(current.type)?.name ?? current.type}</span>
 								<span className="text-muted-foreground tabular-nums">
-									{kind === "loop" ? "Cycle " : ""}
+									{kind === "loop" ? "Ciclo " : ""}
 									{current.duration.toFixed(1)}s
 								</span>
 							</div>
@@ -120,7 +120,7 @@ export function AnimationsView() {
 					)}
 					<CatalogGrid min={72}>
 						<CatalogCard
-							name="None"
+							name="Ninguna"
 							active={!current}
 							onClick={() => setSlot(undefined)}
 							preview={

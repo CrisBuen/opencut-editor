@@ -12,3 +12,6 @@
 next-env.d.ts
 
 *.tsbuildinfoout/
+
+# Desktop static export
+out/

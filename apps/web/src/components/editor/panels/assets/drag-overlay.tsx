@@ -42,7 +42,7 @@ export function MediaDragOverlay({
 				<p className="text-muted-foreground max-w-sm text-xs">
 					{isProcessing
 						? `Processing your files (${progress}%)`
-						: "Drag and drop videos, photos, and audio files here"}
+						: "Arrastra aquí videos, fotos y audios"}
 				</p>
 			</div>
 

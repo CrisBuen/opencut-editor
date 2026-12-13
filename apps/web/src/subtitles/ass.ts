@@ -252,7 +252,7 @@ export function parseAss({ input }: { input: string }): ParseSubtitleResult {
 
 	if (usesHeavilyUnsupportedStyles) {
 		warnings.add(
-			"Ignored unsupported ASS style features such as outline, shadow, rotation, or scaling.",
+			"Se ignoraron estilos ASS no compatibles (contorno, sombra, rotación o escala).",
 		);
 	}
 

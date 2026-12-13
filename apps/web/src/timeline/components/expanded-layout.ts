@@ -24,20 +24,20 @@ const PROPERTY_GROUPS: PropertyGroupDefinition[] = [
 ];
 
 const PROPERTY_LABELS: Partial<Record<string, string>> = {
-	"transform.positionX": "Position X",
-	"transform.positionY": "Position Y",
-	"transform.scaleX": "Scale X",
-	"transform.scaleY": "Scale Y",
-	"transform.rotate": "Rotation",
-	opacity: "Opacity",
-	volume: "Volume",
+	"transform.positionX": "Posición X",
+	"transform.positionY": "Posición Y",
+	"transform.scaleX": "Escala X",
+	"transform.scaleY": "Escala Y",
+	"transform.rotate": "Rotación",
+	opacity: "Opacidad",
+	volume: "Volumen",
 	color: "Color",
 	"background.color": "BG Color",
 	"background.paddingX": "BG Pad X",
 	"background.paddingY": "BG Pad Y",
 	"background.offsetX": "BG Offset X",
 	"background.offsetY": "BG Offset Y",
-	"background.cornerRadius": "Corner Radius",
+	"background.cornerRadius": "Radio de esquina",
 };
 
 export function getPropertyLabel(path: AnimationPath): string {

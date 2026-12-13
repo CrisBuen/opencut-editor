@@ -1,9 +1,9 @@
 import type { TrackType } from "@/timeline";
 
 export const DEFAULT_TRACK_NAMES: Record<TrackType, string> = {
-	video: "Video track",
-	text: "Text track",
-	audio: "Audio track",
-	graphic: "Graphic track",
-	effect: "Effect track",
+	video: "Pista de video",
+	text: "Pista de texto",
+	audio: "Pista de audio",
+	graphic: "Pista de gráficos",
+	effect: "Pista de efectos",
 } as const;

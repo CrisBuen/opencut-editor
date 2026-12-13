@@ -267,7 +267,7 @@ class PluginManager {
 		try {
 			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.plugins));
 		} catch (error) {
-			console.warn("Could not save plugins", error);
+			console.warn("No se pudieron guardar los plugins", error);
 		}
 	}
 

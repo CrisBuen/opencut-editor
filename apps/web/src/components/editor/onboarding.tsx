@@ -28,7 +28,7 @@ export function Onboarding() {
 	const getStepTitle = () => {
 		switch (step) {
 			case 0:
-				return "Welcome to OpenCut Beta! 🎉";
+				return "¡Bienvenido a OpenCut Beta! 🎉";
 			case 1:
 				return "⚠️ This is a super early beta!";
 			case 2:
@@ -44,10 +44,10 @@ export function Onboarding() {
 				return (
 					<div className="space-y-5">
 						<div className="space-y-3">
-							<Title title="Welcome to OpenCut Beta! 🎉" />
-							<Description description="You're among the first to try OpenCut - the fully open source CapCut alternative." />
+							<Title title="¡Bienvenido a OpenCut Beta! 🎉" />
+							<Description description="Eres de los primeros en probar OpenCut, el editor de video de código abierto." />
 						</div>
-						<NextButton onClick={handleNext}>Next</NextButton>
+						<NextButton onClick={handleNext}>Siguiente</NextButton>
 					</div>
 				);
 			case 1:
@@ -55,11 +55,11 @@ export function Onboarding() {
 					<div className="space-y-5">
 						<div className="space-y-3">
 							<Title title={getStepTitle()} />
-							<Description description="There's still a ton of things to do to make this editor amazing." />
-							<Description description="A lot of features are still missing. We're working hard to build them out!" />
+							<Description description="Aún queda mucho por hacer para que este editor sea increíble." />
+							<Description description="Todavía faltan muchas funciones. ¡Estamos trabajando en ellas!" />
 							<Description description="If you're curious, check out our roadmap [here](https://opencut.app/roadmap)" />
 						</div>
-						<NextButton onClick={handleNext}>Next</NextButton>
+						<NextButton onClick={handleNext}>Siguiente</NextButton>
 					</div>
 				);
 			case 2:
@@ -71,7 +71,7 @@ export function Onboarding() {
 								description={`Join our [Discord](${SOCIAL_LINKS.discord}), chat with cool people and share feedback to help make OpenCut the best editor ever.`}
 							/>
 						</div>
-						<NextButton onClick={handleClose}>Finish</NextButton>
+						<NextButton onClick={handleClose}>Terminar</NextButton>
 					</div>
 				);
 			default:

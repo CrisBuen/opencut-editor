@@ -154,7 +154,7 @@ export async function processMediaAssets({
 					const message =
 						error instanceof Error
 							? error.message
-							: "Could not process video";
+							: "No se pudo procesar el video";
 
 					toast.error(`Couldn't process ${file.name}`, {
 						description: message,

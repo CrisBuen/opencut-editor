@@ -243,7 +243,7 @@ function getPressedKey(ev: KeyboardEvent): Key | null {
 	if (raw === "arrowleft") return "left";
 	if (raw === "arrowright") return "right";
 
-	if (code.startsWith("Key")) {
+	if (code.startsWith("Clave")) {
 		const letter = code.slice(3).toLowerCase();
 		if (isKey(letter)) return letter;
 	}

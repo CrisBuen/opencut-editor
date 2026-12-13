@@ -17,8 +17,8 @@ export function MigrationDialog() {
 	if (!migrationState.isMigrating) return null;
 
 	const title = migrationState.projectName
-		? "Updating project"
-		: "Updating projects";
+		? "Actualizando proyecto"
+		: "Actualizando proyectos";
 	const description = migrationState.projectName
 		? `Upgrading "${migrationState.projectName}" from v${migrationState.fromVersion} to v${migrationState.toVersion}`
 		: `Upgrading projects from v${migrationState.fromVersion} to v${migrationState.toVersion}`;

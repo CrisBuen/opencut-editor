@@ -1,13 +1,13 @@
 export const LANGUAGES = [
-	{ code: "en", name: "English" },
-	{ code: "es", name: "Spanish" },
-	{ code: "it", name: "Italian" },
-	{ code: "fr", name: "French" },
-	{ code: "de", name: "German" },
-	{ code: "pt", name: "Portuguese" },
-	{ code: "ru", name: "Russian" },
-	{ code: "ja", name: "Japanese" },
-	{ code: "zh", name: "Chinese" },
+	{ code: "en", name: "Inglés" },
+	{ code: "es", name: "Español" },
+	{ code: "it", name: "Italiano" },
+	{ code: "fr", name: "Francés" },
+	{ code: "de", name: "Alemán" },
+	{ code: "pt", name: "Portugués" },
+	{ code: "ru", name: "Ruso" },
+	{ code: "ja", name: "Japonés" },
+	{ code: "zh", name: "Chino" },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number];

@@ -14,7 +14,7 @@ export function CatalogToolbar({
 	groups,
 	activeGroup,
 	onGroupChange,
-	placeholder = "Search",
+	placeholder = "Buscar",
 }: {
 	query: string;
 	onQueryChange: (value: string) => void;
@@ -137,25 +137,25 @@ export function EmptyHint({ title, description }: { title: string; description?:
 	);
 }
 
-/** Filters a list by search text and active group ("All" shows everything). */
+/** Filters a list by search text and active group ("Todo" shows everything). */
 export function useCatalogFilter<T extends { name: string; group?: string; keywords?: string[] }>(
 	items: T[],
 	groupOrder: string[] = [],
 ) {
 	const [query, setQuery] = useState("");
-	const [activeGroup, setActiveGroup] = useState("All");
+	const [activeGroup, setActiveGroup] = useState("Todo");
 
 	const groups = useMemo(() => {
-		const present = new Set(items.map((item) => item.group ?? "Other"));
+		const present = new Set(items.map((item) => item.group ?? "Otros"));
 		const ordered = groupOrder.filter((group) => present.has(group));
 		const rest = [...present].filter((group) => !groupOrder.includes(group)).sort();
-		return ["All", ...ordered, ...rest];
+		return ["Todo", ...ordered, ...rest];
 	}, [items, groupOrder]);
 
 	const filtered = useMemo(() => {
 		const needle = query.trim().toLowerCase();
 		return items.filter((item) => {
-			if (activeGroup !== "All" && (item.group ?? "Other") !== activeGroup) return false;
+			if (activeGroup !== "Todo" && (item.group ?? "Otros") !== activeGroup) return false;
 			if (!needle) return true;
 			return (
 				item.name.toLowerCase().includes(needle) ||

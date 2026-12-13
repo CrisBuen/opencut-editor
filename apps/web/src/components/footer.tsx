@@ -27,7 +27,7 @@ const links: CategoryLinks = {
 		{ label: "Contributors", href: "/contributors" },
 		{ label: "Sponsors", href: "/sponsors" },
 		{ label: "Brand", href: "/brand" },
-		{ label: "About", href: `${SOCIAL_LINKS.github}/blob/main/README.md` },
+		{ label: "Acerca de", href: `${SOCIAL_LINKS.github}/blob/main/README.md` },
 	],
 };
 

@@ -4,7 +4,7 @@ export interface ClipAnimation {
 	duration: number;
 }
 
-/** In / Out / Loop animation slots, like the "Animation" panel of mobile editors. */
+/** In / Out / Loop animation slots, like the "Animación" panel of mobile editors. */
 export interface ClipAnimations {
 	in?: ClipAnimation;
 	out?: ClipAnimation;

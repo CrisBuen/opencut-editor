@@ -56,6 +56,10 @@ const nextConfig: NextConfig = {
 	},
 };
 
-export default isDesktopExport
-	? withContentCollections(nextConfig)
-	: withContentCollections(withBotId(nextConfig));
+// The workspace can resolve two copies of Next's types; content-collections
+// may see the other copy, so its parameter type is used directly.
+type ContentCollectionsConfig = Parameters<typeof withContentCollections>[0];
+
+export default withContentCollections(
+	(isDesktopExport ? nextConfig : withBotId(nextConfig)) as ContentCollectionsConfig,
+);

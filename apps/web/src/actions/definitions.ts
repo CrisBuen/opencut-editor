@@ -23,128 +23,128 @@ export interface TActionDefinition extends TActionBaseDefinition {
 
 export const ACTIONS = {
 	"toggle-play": {
-		description: "Play/Pause",
+		description: "Reproducir/Pausar",
 		category: "playback",
 	},
 	"stop-playback": {
-		description: "Stop playback",
+		description: "Detener reproducción",
 		category: "playback",
 	},
 	"seek-forward": {
-		description: "Seek forward 1 second",
+		description: "Avanzar 1 segundo",
 		category: "playback",
 		args: { seconds: "number" },
 	},
 	"seek-backward": {
-		description: "Seek backward 1 second",
+		description: "Retroceder 1 segundo",
 		category: "playback",
 		args: { seconds: "number" },
 	},
 	"frame-step-forward": {
-		description: "Frame step forward",
+		description: "Fotograma siguiente",
 		category: "navigation",
 	},
 	"frame-step-backward": {
-		description: "Frame step backward",
+		description: "Fotograma anterior",
 		category: "navigation",
 	},
 	"jump-forward": {
-		description: "Jump forward 5 seconds",
+		description: "Saltar 5 segundos adelante",
 		category: "navigation",
 		args: { seconds: "number" },
 	},
 	"jump-backward": {
-		description: "Jump backward 5 seconds",
+		description: "Saltar 5 segundos atrás",
 		category: "navigation",
 		args: { seconds: "number" },
 	},
 	"goto-start": {
-		description: "Go to timeline start",
+		description: "Ir al inicio",
 		category: "navigation",
 	},
 	"goto-end": {
-		description: "Go to timeline end",
+		description: "Ir al final",
 		category: "navigation",
 	},
 	split: {
-		description: "Split elements at playhead",
+		description: "Dividir en el cabezal",
 		category: "editing",
 	},
 	"split-left": {
-		description: "Split and remove left",
+		description: "Dividir y quitar la izquierda",
 		category: "editing",
 	},
 	"split-right": {
-		description: "Split and remove right",
+		description: "Dividir y quitar la derecha",
 		category: "editing",
 	},
 	"delete-selected": {
-		description: "Delete current selection",
+		description: "Eliminar selección",
 		category: "editing",
 	},
 	"copy-selected": {
-		description: "Copy selected elements",
+		description: "Copiar elementos",
 		category: "editing",
 	},
 	"paste-copied": {
-		description: "Paste elements at playhead",
+		description: "Pegar en el cabezal",
 		category: "editing",
 	},
 	"toggle-snapping": {
-		description: "Toggle snapping",
+		description: "Activar/desactivar ajuste",
 		category: "editing",
 	},
 	"toggle-ripple-editing": {
-		description: "Toggle ripple editing",
+		description: "Activar/desactivar edición en cadena",
 		category: "editing",
 	},
 	"toggle-source-audio": {
-		description: "Extract or recover source audio",
+		description: "Extraer o recuperar el audio original",
 		category: "editing",
 	},
 	"select-all": {
-		description: "Select all elements",
+		description: "Seleccionar todos los elementos",
 		category: "selection",
 	},
 	"cancel-interaction": {
-		description: "Cancel current interaction",
+		description: "Cancelar acción actual",
 		category: "controls",
 	},
 	"deselect-all": {
-		description: "Deselect all elements",
+		description: "Deseleccionar todo",
 		category: "selection",
 	},
 	"duplicate-selected": {
-		description: "Duplicate selected element",
+		description: "Duplicar elemento seleccionado",
 		category: "selection",
 	},
 	"toggle-elements-muted-selected": {
-		description: "Mute/unmute selected elements",
+		description: "Silenciar/activar sonido de la selección",
 		category: "selection",
 	},
 	"toggle-elements-visibility-selected": {
-		description: "Show/hide selected elements",
+		description: "Mostrar/ocultar selección",
 		category: "selection",
 	},
 	"toggle-bookmark": {
-		description: "Toggle bookmark at playhead",
+		description: "Marcador en el cabezal",
 		category: "timeline",
 	},
 	undo: {
-		description: "Undo",
+		description: "Deshacer",
 		category: "history",
 	},
 	redo: {
-		description: "Redo",
+		description: "Rehacer",
 		category: "history",
 	},
 	"remove-media-asset": {
-		description: "Remove media asset",
+		description: "Quitar medio",
 		category: "assets",
 		args: { projectId: "string", assetId: "string" },
 	},
 	"remove-media-assets": {
-		description: "Remove media assets",
+		description: "Quitar medios",
 		category: "assets",
 		args: { projectId: "string", assetIds: "string[]" },
 	},

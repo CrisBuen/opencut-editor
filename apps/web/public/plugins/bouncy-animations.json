@@ -1,40 +1,76 @@
 {
   "id": "opencut.examples.bouncy-animations",
-  "name": "Bouncy Animations",
+  "name": "Animaciones elásticas",
   "version": "1.0.0",
   "author": "OpenCut examples",
-  "description": "Keyframe-based clip animations. dx/dy are fractions of the canvas, rotate is in degrees.",
+  "description": "Animaciones por fotogramas clave. dx/dy son fracciones del lienzo y rotate va en grados.",
   "animations": [
     {
       "type": "squash",
-      "name": "Squash",
-      "kinds": ["in", "out"],
+      "name": "Aplastar",
+      "kinds": [
+        "in",
+        "out"
+      ],
       "easing": "outCubic",
       "keyframes": [
-        { "at": 0, "scale": 0.2, "opacity": 0 },
-        { "at": 0.6, "scale": 1.15, "opacity": 1 },
-        { "at": 1, "scale": 1 }
+        {
+          "at": 0,
+          "scale": 0.2,
+          "opacity": 0
+        },
+        {
+          "at": 0.6,
+          "scale": 1.15,
+          "opacity": 1
+        },
+        {
+          "at": 1,
+          "scale": 1
+        }
       ]
     },
     {
       "type": "jump",
-      "name": "Jump",
-      "kinds": ["in", "out"],
+      "name": "Saltar",
+      "kinds": [
+        "in",
+        "out"
+      ],
       "easing": "outBack",
       "keyframes": [
-        { "at": 0, "dy": 0.5, "opacity": 0 },
-        { "at": 1, "dy": 0, "opacity": 1 }
+        {
+          "at": 0,
+          "dy": 0.5,
+          "opacity": 0
+        },
+        {
+          "at": 1,
+          "dy": 0,
+          "opacity": 1
+        }
       ]
     },
     {
       "type": "tilt",
-      "name": "Tilt",
-      "kinds": ["loop"],
+      "name": "Inclinar",
+      "kinds": [
+        "loop"
+      ],
       "easing": "inOutCubic",
       "keyframes": [
-        { "at": 0, "rotate": -5 },
-        { "at": 0.5, "rotate": 5 },
-        { "at": 1, "rotate": -5 }
+        {
+          "at": 0,
+          "rotate": -5
+        },
+        {
+          "at": 0.5,
+          "rotate": 5
+        },
+        {
+          "at": 1,
+          "rotate": -5
+        }
       ]
     }
   ]

@@ -23,27 +23,41 @@ import { buildEffectElement, isVisualElement } from "@/timeline/element-utils";
 import type { EffectCategory, EffectDefinition } from "@/effects/types";
 
 const EFFECT_GROUP_ORDER = [
-	"Dynamic",
+	"Dinámicos",
+	"Partículas",
+	"Luces",
 	"Retro",
-	"Light",
-	"Lens",
-	"Distortion",
-	"Stylize",
-	"Keying",
+	"Lente",
+	"Distorsión",
+	"Estilos",
+	"Estilizar",
+	"Marcos",
+	"Recorte",
 	"Plugins",
 ];
-const FILTER_GROUP_ORDER = ["Life", "Movies", "Retro", "Mood", "B&W", "Food", "Nature", "Plugins"];
+const FILTER_GROUP_ORDER = [
+	"Vida",
+	"Retrato",
+	"Cine",
+	"Retro",
+	"Ambiente",
+	"Estético",
+	"B/N",
+	"Comida",
+	"Naturaleza",
+	"Plugins",
+];
 
 const TITLES: Record<EffectCategory, string> = {
-	effect: "Effects",
-	filter: "Filters",
-	adjust: "Adjust",
+	effect: "Efectos",
+	filter: "Filtros",
+	adjust: "Ajustes",
 };
 
 const HINTS: Record<EffectCategory, string> = {
-	effect: "Click to apply to the selected clip, or to add an effect layer at the playhead. Drag onto a clip or the timeline.",
-	filter: "Click to apply to the selected clip, or to add a filter layer that affects everything below it.",
-	adjust: "Add manual color controls. Edit the sliders in the properties panel.",
+	effect: "Haz clic para aplicarlo al clip seleccionado, o para añadir una capa de efecto en el cabezal. También puedes arrastrarlo a un clip.",
+	filter: "Haz clic para aplicarlo al clip seleccionado, o para añadir una capa de filtro que afecta a todo lo de debajo.",
+	adjust: "Controles de color manuales. Ajusta los deslizadores en el panel de propiedades.",
 };
 
 export function EffectsView() {
@@ -106,7 +120,7 @@ function EffectCatalogView({ category }: { category: EffectCategory }) {
 				groups={groups}
 				activeGroup={activeGroup}
 				onGroupChange={setActiveGroup}
-				placeholder={`Search ${TITLES[category].toLowerCase()}`}
+				placeholder={`Buscar ${TITLES[category].toLowerCase()}`}
 			/>
 			<p className="text-muted-foreground pb-2 text-[11px] leading-snug">
 				{selected && isVisualElement(selected.element)
@@ -114,7 +128,7 @@ function EffectCatalogView({ category }: { category: EffectCategory }) {
 					: HINTS[category]}
 			</p>
 			{filtered.length === 0 ? (
-				<EmptyHint title="Nothing found" description="Try another search or category." />
+				<EmptyHint title="No se encontró nada" description="Prueba otra búsqueda o categoría." />
 			) : (
 				<CatalogGrid>
 					{filtered.map((definition) => (

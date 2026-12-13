@@ -27,10 +27,10 @@ function formatKey({ key }: { key: string }): string {
 		.replace("up", "↑")
 		.replace("down", "↓")
 		.replace("space", "Space")
-		.replace("home", "Home")
+		.replace("home", "Inicio")
 		.replace("enter", "Enter")
 		.replace("end", "End")
-		.replace("delete", "Delete")
+		.replace("delete", "Eliminar")
 		.replace("backspace", "Backspace")
 		.replace("-", "+");
 }

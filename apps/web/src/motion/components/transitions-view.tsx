@@ -22,7 +22,7 @@ import type { ImageElement, TimelineTrack, VideoElement } from "@/timeline";
 import { transitionsRegistry } from "../definitions";
 import type { TransitionDefinition } from "../types";
 
-const GROUP_ORDER = ["Basic", "Wipe", "Slide", "Camera", "Effects", "Plugins"];
+const GROUP_ORDER = ["Básicas", "Barridos", "Formas", "Deslizar", "Cámara", "Efectos", "Plugins"];
 const CUT_TOLERANCE = TICKS_PER_SECOND / 60;
 
 type CutTarget = {
@@ -103,7 +103,7 @@ export function TransitionsView() {
 
 	const apply = (definition: TransitionDefinition) => {
 		if (!target) {
-			toast.error("Place two clips back to back on a track to add a transition.");
+			toast.error("Coloca dos clips seguidos en una pista para añadir una transición.");
 			return;
 		}
 		setTransition({
@@ -114,14 +114,14 @@ export function TransitionsView() {
 	};
 
 	return (
-		<PanelView title="Transitions">
+		<PanelView title="Transiciones">
 			<CatalogToolbar
 				query={query}
 				onQueryChange={setQuery}
 				groups={groups}
 				activeGroup={activeGroup}
 				onGroupChange={setActiveGroup}
-				placeholder="Search transitions"
+				placeholder="Buscar transiciones"
 			/>
 			{target ? (
 				<div className="bg-accent/40 mb-3 flex flex-col gap-2 rounded-md p-2.5">
@@ -149,19 +149,19 @@ export function TransitionsView() {
 								}
 							/>
 							<Button variant="secondary" size="sm" onClick={() => setTransition(undefined)}>
-								Remove transition
+								Quitar transición
 							</Button>
 						</>
 					)}
 				</div>
 			) : (
 				<p className="text-muted-foreground pb-2 text-[11px] leading-snug">
-					Put two clips back to back on the same track, then click a transition. It is added
-					at the selected clip or at the cut nearest to the playhead.
+					Pon dos clips seguidos en la misma pista y haz clic en una transición. Se añade en el
+					clip seleccionado o en el corte más cercano al cabezal.
 				</p>
 			)}
 			{filtered.length === 0 ? (
-				<EmptyHint title="Nothing found" />
+				<EmptyHint title="No se encontró nada" />
 			) : (
 				<CatalogGrid>
 					{filtered.map((definition) => (

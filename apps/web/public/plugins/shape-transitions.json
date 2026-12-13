@@ -1,25 +1,25 @@
 {
   "id": "opencut.examples.shape-transitions",
-  "name": "Shape Transitions",
+  "name": "Transiciones con formas",
   "version": "1.0.0",
   "author": "OpenCut examples",
-  "description": "Heart, blinds and clock wipes. Shows how a transition shader uses progress and role.",
+  "description": "Barridos de corazón, persianas y reloj. Muestra cómo un shader de transición usa progress y role.",
   "transitions": [
     {
       "type": "heart",
-      "name": "Heart",
+      "name": "Corazón",
       "duration": 0.8,
       "shader": "fn heart(p: vec2f) -> f32 {\n    let q = vec2f(p.x, -p.y + 0.25);\n    let a = q.x * q.x + q.y * q.y - 0.3;\n    return a * a * a - q.x * q.x * q.y * q.y * q.y;\n}\n\nfn effect(uv: vec2f) -> vec4f {\n    let src = sample_tex(uv);\n    if (param(1u) < 0.5) { return src; }\n    let aspect = uniforms.resolution.x / uniforms.resolution.y;\n    let p = (uv - vec2f(0.5)) * vec2f(aspect, 1.0);\n    let size = max(0.001, param(0u) * 2.2);\n    let inside = step(heart(p / size), 0.0);\n    return vec4f(src.rgb, src.a * inside);\n}\n"
     },
     {
       "type": "blinds",
-      "name": "Blinds",
+      "name": "Persianas",
       "duration": 0.7,
       "shader": "fn effect(uv: vec2f) -> vec4f {\n    let src = sample_tex(uv);\n    if (param(1u) < 0.5) { return src; }\n    let stripe = fract(uv.y * 10.0);\n    return vec4f(src.rgb, src.a * step(stripe, param(0u)));\n}\n"
     },
     {
       "type": "clock",
-      "name": "Clock Wipe",
+      "name": "Reloj",
       "duration": 0.8,
       "shader": "fn effect(uv: vec2f) -> vec4f {\n    let src = sample_tex(uv);\n    if (param(1u) < 0.5) { return src; }\n    let p = uv - vec2f(0.5);\n    let angle = fract(atan2(p.x, -p.y) / (2.0 * PI) + 1.0);\n    return vec4f(src.rgb, src.a * step(angle, param(0u)));\n}\n"
     }

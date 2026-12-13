@@ -43,7 +43,7 @@ const createHugeiconsIcon =
 export const tabs = {
 	media: {
 		icon: createHugeiconsIcon({ icon: Folder03Icon }),
-		label: "Media",
+		label: "Medios",
 	},
 	sounds: {
 		icon: createHugeiconsIcon({ icon: HeadphonesIcon }),
@@ -51,7 +51,7 @@ export const tabs = {
 	},
 	text: {
 		icon: createHugeiconsIcon({ icon: TextIcon }),
-		label: "Text",
+		label: "Texto",
 	},
 	stickers: {
 		icon: createHugeiconsIcon({ icon: Happy01Icon }),
@@ -59,27 +59,27 @@ export const tabs = {
 	},
 	effects: {
 		icon: createHugeiconsIcon({ icon: MagicWand05Icon }),
-		label: "Effects",
+		label: "Efectos",
 	},
 	transitions: {
 		icon: createHugeiconsIcon({ icon: ArrowRightDoubleIcon }),
-		label: "Transitions",
+		label: "Transiciones",
 	},
 	filters: {
 		icon: createHugeiconsIcon({ icon: ColorsIcon }),
-		label: "Filters",
+		label: "Filtros",
 	},
 	adjustment: {
 		icon: createHugeiconsIcon({ icon: SlidersHorizontalIcon }),
-		label: "Adjust",
+		label: "Ajustes",
 	},
 	animation: {
 		icon: createHugeiconsIcon({ icon: SparklesIcon }),
-		label: "Animation",
+		label: "Animación",
 	},
 	captions: {
 		icon: createHugeiconsIcon({ icon: ClosedCaptionIcon }),
-		label: "Captions",
+		label: "Subtítulos",
 	},
 	plugins: {
 		icon: createHugeiconsIcon({ icon: PuzzleIcon }),
@@ -87,7 +87,7 @@ export const tabs = {
 	},
 	settings: {
 		icon: createHugeiconsIcon({ icon: Settings01Icon }),
-		label: "Settings",
+		label: "Ajustes",
 	},
 } satisfies Record<
 	Tab,

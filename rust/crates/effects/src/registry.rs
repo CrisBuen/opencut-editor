@@ -142,6 +142,11 @@ const BUILTIN_SHADERS: &[(&str, &str)] = &[
     builtin!("chroma-key", "chroma_key.wgsl"),
     builtin!("multi-screen", "multi_screen.wgsl"),
     builtin!("cinema-bars", "cinema_bars.wgsl"),
+    builtin!("particles", "particles.wgsl"),
+    builtin!("distort", "distort.wgsl"),
+    builtin!("stylize", "stylize.wgsl"),
+    builtin!("light", "light.wgsl"),
+    builtin!("frame", "frame.wgsl"),
     builtin!("transition", "transition.wgsl"),
     builtin!("clip-animation", "clip_animation.wgsl"),
 ];

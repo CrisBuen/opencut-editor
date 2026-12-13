@@ -9,9 +9,9 @@ import { pluginManager } from "../manager";
 import type { PluginLoadResult } from "../types";
 
 const EXAMPLES = [
-	{ file: "neon-pack.json", name: "Neon Pack", description: "Animated neon edges + Thermal filter" },
-	{ file: "shape-transitions.json", name: "Shape Transitions", description: "Heart, Blinds and Clock wipes" },
-	{ file: "bouncy-animations.json", name: "Bouncy Animations", description: "Squash, Jump and Tilt" },
+	{ file: "neon-pack.json", name: "Pack neón", description: "Bordes neón animados + filtro térmico" },
+	{ file: "shape-transitions.json", name: "Transiciones con formas", description: "Corazón, persianas y reloj" },
+	{ file: "bouncy-animations.json", name: "Animaciones elásticas", description: "Aplastar, saltar e inclinar" },
 ];
 
 function usePlugins() {
@@ -41,7 +41,7 @@ export function PluginsView() {
 				(json as { name?: string } | null)?.name ?? fallbackName;
 			report(result, name);
 		} catch (error) {
-			toast.error("Could not install plugin", {
+			toast.error("No se pudo instalar el plugin", {
 				description: error instanceof Error ? error.message : String(error),
 			});
 		}
@@ -79,7 +79,7 @@ export function PluginsView() {
 			title="Plugins"
 			actions={
 				<Button size="sm" variant="secondary" onClick={() => fileInputRef.current?.click()}>
-					Install from file
+					Instalar desde archivo
 				</Button>
 			}
 		>
@@ -98,11 +98,11 @@ export function PluginsView() {
 			<div className="flex flex-col gap-4 pb-6">
 				<section className="flex flex-col gap-2">
 					<h3 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
-						Installed
+						Instalados
 					</h3>
 					{plugins.length === 0 && (
 						<p className="text-muted-foreground text-xs">
-							No plugins yet. Install a .json plugin or try an example below.
+							Aún no hay plugins. Instala un plugin .json o prueba uno de los ejemplos.
 						</p>
 					)}
 					{plugins.map((plugin) => {
@@ -143,7 +143,7 @@ export function PluginsView() {
 											toast(`${manifest.name} removed`);
 										}}
 									>
-										Remove
+										Quitar
 									</Button>
 								</div>
 								{result && result.errors.length > 0 && plugin.enabled && (
@@ -158,7 +158,7 @@ export function PluginsView() {
 
 				<section className="flex flex-col gap-2">
 					<h3 className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
-						Example plugins
+						Plugins de ejemplo
 					</h3>
 					{EXAMPLES.map((example) => {
 						const installed = installedIds.has(`opencut.examples.${example.file.replace(".json", "")}`);
@@ -181,7 +181,7 @@ export function PluginsView() {
 										disabled={busy}
 										onClick={() => void installExample(example.file, example.name)}
 									>
-										{installed ? "Reinstall" : "Install"}
+										{installed ? "Reinstalar" : "Instalar"}
 									</Button>
 								</div>
 							</div>
@@ -190,11 +190,11 @@ export function PluginsView() {
 				</section>
 
 				<section className="text-muted-foreground flex flex-col gap-1 text-[11px] leading-snug">
-					<h3 className="text-[11px] font-semibold tracking-wide uppercase">Make your own</h3>
+					<h3 className="text-[11px] font-semibold tracking-wide uppercase">Crea el tuyo</h3>
 					<p>
-						A plugin is a JSON file with effects, filters, transitions and animations. Shaders are
-						WGSL functions <code className="text-foreground">fn effect(uv: vec2f) -&gt; vec4f</code>{" "}
-						and are checked before they run. Download an example as a template; the full guide is in{" "}
+						Un plugin es un archivo JSON con efectos, filtros, transiciones y animaciones. Los shaders
+						son funciones WGSL <code className="text-foreground">fn effect(uv: vec2f) -&gt; vec4f</code>{" "}
+						y se validan antes de usarse. Descarga un ejemplo como plantilla; la guía completa está en{" "}
 						<code className="text-foreground">docs/plugins.md</code>.
 					</p>
 				</section>

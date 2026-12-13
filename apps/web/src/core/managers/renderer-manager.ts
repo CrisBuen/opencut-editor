@@ -73,7 +73,7 @@ export class RendererManager {
 			console.error("Copy snapshot failed:", error);
 			return {
 				success: false,
-				error: error instanceof Error ? error.message : "Unknown error",
+				error: error instanceof Error ? error.message : "Error desconocido",
 			};
 		}
 	}
@@ -133,7 +133,7 @@ export class RendererManager {
 			console.error("Snapshot capture failed:", error);
 			return {
 				success: false,
-				error: error instanceof Error ? error.message : "Unknown error",
+				error: error instanceof Error ? error.message : "Error desconocido",
 			};
 		}
 	}
@@ -155,7 +155,7 @@ export class RendererManager {
 			const activeProject = this.editor.project.getActive();
 
 			if (!activeProject) {
-				return { success: false, error: "No active project" };
+				return { success: false, error: "No hay proyecto activo" };
 			}
 
 			const duration = this.editor.timeline.getTotalDuration();
@@ -234,7 +234,7 @@ export class RendererManager {
 			console.error("Export failed:", error);
 			return {
 				success: false,
-				error: error instanceof Error ? error.message : "Unknown export error",
+				error: error instanceof Error ? error.message : "Error desconocido al exportar",
 			};
 		}
 	}
