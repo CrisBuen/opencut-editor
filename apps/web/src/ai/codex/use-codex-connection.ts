@@ -6,13 +6,27 @@ import { useCodexChat } from "./store";
 
 let cachedStatus: CodexStatus | null = null;
 let cachedModels: CodexModel[] | null = null;
+let cachedLatest: string | null = null;
+
+function parseVersion(text: string | undefined): number[] | null {
+	const match = text?.match(/(\d+)\.(\d+)\.(\d+)/);
+	return match ? match.slice(1).map(Number) : null;
+}
+
+function isOlder(current: number[], latest: number[]): boolean {
+	for (let i = 0; i < 3; i++) {
+		if (current[i] !== latest[i]) return current[i] < latest[i];
+	}
+	return false;
+}
 
 /** Codex install / sign-in state and the models the account can use. */
 export function useCodexConnection() {
 	const desktop = isDesktopApp();
 	const [status, setStatus] = useState<CodexStatus | null>(cachedStatus);
 	const [models, setModels] = useState<CodexModel[]>(cachedModels ?? []);
-	const [busy, setBusy] = useState<null | "checking" | "installing" | "login" | "logout">(null);
+	const [latest, setLatest] = useState<string | null>(cachedLatest);
+	const [busy, setBusy] = useState<null | "checking" | "installing" | "updating" | "login" | "logout">(null);
 	const [error, setError] = useState<string | null>(null);
 
 	const refresh = useCallback(async () => {
@@ -23,6 +37,15 @@ export function useCodexConnection() {
 			const next = await codexApi.status();
 			cachedStatus = next;
 			setStatus(next);
+			if (next.installed) {
+				codexApi
+					.latestVersion()
+					.then((version) => {
+						cachedLatest = version;
+						setLatest(version);
+					})
+					.catch(() => undefined);
+			}
 			if (next.installed && next.loggedIn) {
 				const list = await codexApi.models().catch(() => []);
 				cachedModels = list;
@@ -45,7 +68,7 @@ export function useCodexConnection() {
 		if (!cachedStatus) void refresh();
 	}, [refresh]);
 
-	const run = async (kind: "installing" | "login" | "logout", action: () => Promise<unknown>) => {
+	const run = async (kind: "installing" | "updating" | "login" | "logout", action: () => Promise<unknown>) => {
 		setBusy(kind);
 		setError(null);
 		try {
@@ -58,8 +81,22 @@ export function useCodexConnection() {
 		}
 	};
 
+	const current = parseVersion(status?.version);
+	const newest = parseVersion(latest ?? undefined);
+	const updateAvailable = Boolean(status?.installed && current && newest && isOlder(current, newest));
+
 	return {
 		desktop,
+		latest,
+		updateAvailable,
+		update: async () => {
+			await run("updating", codexApi.install);
+			// Every panel reads the model list; reload so all of them see the new one.
+			cachedStatus = null;
+			cachedModels = null;
+			cachedLatest = null;
+			window.location.reload();
+		},
 		status,
 		models,
 		busy,

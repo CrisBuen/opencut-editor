@@ -53,6 +53,7 @@ export interface CodexModel {
 export const codexApi = {
 	status: () => invoke<CodexStatus>("codex_status"),
 	install: () => invoke<string>("codex_install"),
+	latestVersion: () => invoke<string | null>("codex_latest_version"),
 	login: () => invoke<string>("codex_login"),
 	logout: () => invoke<string>("codex_logout"),
 	models: async (): Promise<CodexModel[]> => {

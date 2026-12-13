@@ -28,6 +28,7 @@ import { useCodexChat, type ChatItem } from "../store";
 import { cancelCodex, sendCodexMessage } from "../runtime";
 import { EFFORT_LABELS, useCodexConnection } from "../use-codex-connection";
 import { CodexConnectionCard } from "./codex-connection-card";
+import { CodexUpdateBanner } from "./codex-update-banner";
 import { codexApi } from "../bridge";
 
 const TOOL_LABELS: Record<string, string> = {
@@ -131,6 +132,7 @@ export function CodexPanel() {
 			) : (
 				<>
 					<div ref={scrollRef} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-3">
+						<CodexUpdateBanner />
 						{items.length === 0 && (
 							<div className="flex flex-col gap-2 pt-6">
 								<p className="text-muted-foreground mb-1 text-center text-xs">

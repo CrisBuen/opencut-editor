@@ -1,7 +1,7 @@
 {
   "name": "opencut-editor-desktop",
   "private": true,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "scripts": {
     "build:web": "cd ../apps/web && node scripts/build-desktop.mjs",
     "dev": "tauri dev",

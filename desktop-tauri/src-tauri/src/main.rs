@@ -195,6 +195,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             codex::codex_status,
             codex::codex_install,
+            codex::codex_latest_version,
             codex::codex_login,
             codex::codex_logout,
             codex::codex_models,

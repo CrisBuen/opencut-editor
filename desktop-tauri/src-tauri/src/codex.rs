@@ -244,14 +244,14 @@ pub async fn codex_install() -> Result<String, String> {
         #[cfg(windows)]
         let mut command = {
             let mut command = Command::new("cmd");
-            command.args(["/C", "npm", "install", "-g", "@openai/codex"]);
+            command.args(["/C", "npm", "install", "-g", "@openai/codex@latest"]);
             command.creation_flags(CREATE_NO_WINDOW);
             command
         };
         #[cfg(not(windows))]
         let mut command = {
             let mut command = Command::new("npm");
-            command.args(["install", "-g", "@openai/codex"]);
+            command.args(["install", "-g", "@openai/codex@latest"]);
             command
         };
         let output = command.stdin(Stdio::null()).output().map_err(|error| {
@@ -266,6 +266,32 @@ pub async fn codex_install() -> Result<String, String> {
     })
     .await
     .map_err(|error| error.to_string())?
+}
+
+/// Latest Codex CLI version published on npm, if it can be fetched.
+#[tauri::command]
+pub async fn codex_latest_version() -> Option<String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        #[cfg(windows)]
+        let mut command = {
+            let mut command = Command::new("cmd");
+            command.args(["/C", "npm", "view", "@openai/codex", "version"]);
+            command.creation_flags(CREATE_NO_WINDOW);
+            command
+        };
+        #[cfg(not(windows))]
+        let mut command = {
+            let mut command = Command::new("npm");
+            command.args(["view", "@openai/codex", "version"]);
+            command
+        };
+        let output = command.stdin(Stdio::null()).output().ok()?;
+        let version = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        (output.status.success() && !version.is_empty()).then_some(version)
+    })
+    .await
+    .ok()
+    .flatten()
 }
 
 #[tauri::command]

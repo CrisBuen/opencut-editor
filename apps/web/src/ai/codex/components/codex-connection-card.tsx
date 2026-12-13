@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { AiBrain01Icon, CheckmarkCircle02Icon, Folder01Icon } from "@hugeicons/core-free-icons";
 import { codexApi } from "../bridge";
 import { useCodexConnection } from "../use-codex-connection";
+import { CodexUpdateBanner } from "./codex-update-banner";
 
 export function CodexConnectionCard() {
 	const { desktop, status, busy, error, install, login, logout, refresh } = useCodexConnection();
@@ -75,6 +76,7 @@ export function CodexConnectionCard() {
 				</div>
 			)}
 
+			{desktop && <CodexUpdateBanner />}
 			{error && <p className="text-destructive text-[11px] whitespace-pre-wrap">{error.slice(-400)}</p>}
 			{desktop && status && (
 				<button
