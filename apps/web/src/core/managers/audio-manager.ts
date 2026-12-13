@@ -1,4 +1,4 @@
-import { applyVoiceEffect, getVoiceEffectConfig } from "@/voice";
+import { applyAudioEnhancements, hasAudioEnhancements } from "@/voice";
 import type { EditorCore } from "@/core";
 import { TICKS_PER_SECOND } from "@/wasm";
 import { clampRetimeRate, shouldMaintainPitch } from "@/retime/rate";
@@ -464,7 +464,7 @@ export class AudioManager {
 	}): boolean {
 		return (
 			this.hasCurveRetime({ clip }) ||
-			Boolean(getVoiceEffectConfig(clip.timelineElement)) ||
+			hasAudioEnhancements(clip.timelineElement) ||
 			hasAnimatedVolume({ element: clip.timelineElement }) ||
 			shouldMaintainPitch({
 				rate: clip.retime?.rate ?? 1,
@@ -533,7 +533,9 @@ export class AudioManager {
 			trimStart: clip.trimStart,
 			trimEnd: clip.trimEnd,
 			retime: clip.retime ?? null,
-			voice: getVoiceEffectConfig(clip.timelineElement) ?? null,
+			voice:
+				(clip.timelineElement as { voiceEffect?: unknown }).voiceEffect ?? null,
+			denoise: (clip.timelineElement as { denoise?: boolean }).denoise === true,
 		});
 	}
 
@@ -567,9 +569,9 @@ export class AudioManager {
 				retime: clip.retime,
 				maintainPitch: clip.retime?.maintainPitch === true,
 			});
-			return await applyVoiceEffect({
+			return await applyAudioEnhancements({
 				buffer: retimed,
-				effect: getVoiceEffectConfig(clip.timelineElement),
+				element: clip.timelineElement,
 			});
 		})();
 

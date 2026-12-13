@@ -110,7 +110,7 @@ export function TransitionsView() {
 			type: definition.type,
 			duration: current?.duration ?? definition.defaultDuration,
 		});
-		toast.success(`${definition.name} added between “${target.previousName}” and “${target.element.name}”`);
+		toast.success(`${definition.name} añadida entre «${target.previousName}» y «${target.element.name}»`);
 	};
 
 	return (
@@ -126,7 +126,7 @@ export function TransitionsView() {
 			{target ? (
 				<div className="bg-accent/40 mb-3 flex flex-col gap-2 rounded-md p-2.5">
 					<span className="text-muted-foreground text-[11px] leading-snug">
-						Cut: <span className="text-foreground">{target.previousName}</span> →{" "}
+						Corte: <span className="text-foreground">{target.previousName}</span> →{" "}
 						<span className="text-foreground">{target.element.name}</span>
 					</span>
 					{current && (

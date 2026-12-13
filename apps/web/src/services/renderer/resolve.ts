@@ -1,3 +1,4 @@
+import { removeBackground } from "@/ai/background-removal";
 import { TICKS_PER_SECOND } from "@/wasm/media-time";
 import { applyClipAnimations, resolveTransitionPass } from "@/motion/resolve";
 import { mediaTimeToSeconds, roundMediaTime } from "@/wasm";
@@ -273,9 +274,18 @@ async function resolveVideoNode({
 		return null;
 	}
 
+	const cutout = node.params.removeBackground
+		? await removeBackground({
+				key: `${node.params.mediaId}:${Math.round(sourceTimeTicks)}`,
+				source: frame.canvas,
+				width: frame.canvas.width,
+				height: frame.canvas.height,
+			})
+		: null;
+
 	return {
 		...visualState,
-		source: frame.canvas,
+		source: cutout ?? frame.canvas,
 		sourceWidth: frame.canvas.width,
 		sourceHeight: frame.canvas.height,
 	};
@@ -302,9 +312,18 @@ async function resolveImageNode({
 		return null;
 	}
 
+	const cutout = node.params.removeBackground
+		? await removeBackground({
+				key: `image:${node.params.url}`,
+				source: source.source as HTMLImageElement,
+				width: source.width,
+				height: source.height,
+			})
+		: null;
+
 	return {
 		...visualState,
-		source: source.source,
+		source: cutout ?? source.source,
 		sourceWidth: source.width,
 		sourceHeight: source.height,
 	};

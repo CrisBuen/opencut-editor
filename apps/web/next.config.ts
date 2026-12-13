@@ -5,6 +5,20 @@ import { withContentCollections } from "@content-collections/next";
 const isDesktopExport = process.env.NEXT_OUTPUT === "export";
 
 const nextConfig: NextConfig = {
+	// Emscripten bundles (Piper TTS) reference Node built-ins behind runtime
+	// checks; give the browser build empty stand-ins.
+	turbopack: {
+		resolveAlias: {
+			fs: { browser: "./src/shims/empty.ts" },
+			path: { browser: "./src/shims/empty.ts" },
+		},
+	},
+	webpack: (config, { isServer }) => {
+		if (!isServer) {
+			config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false };
+		}
+		return config;
+	},
 	compiler: {
 		removeConsole: process.env.NODE_ENV === "production",
 	},

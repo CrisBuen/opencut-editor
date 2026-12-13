@@ -5,6 +5,7 @@ import {
 } from "./visual-node";
 
 export interface VideoNodeParams extends VisualNodeParams {
+	removeBackground?: boolean;
 	url: string;
 	file: File;
 	mediaId: string;

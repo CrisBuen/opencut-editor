@@ -19,6 +19,7 @@ import {
 	SectionTitle,
 } from "@/components/section";
 import { BackgroundContent } from "./background";
+import { CodexConnectionCard } from "@/ai/codex/components/codex-connection-card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { NumberField } from "@/components/ui/number-field";
@@ -32,10 +33,10 @@ import { formatNumberForDisplay } from "@/utils/math";
 import { OcSquarePlusIcon } from "@/components/icons";
 import type { TCanvasSize } from "@/project/types";
 
-type SettingsView = "project-info" | "background";
+type SettingsView = "project-info" | "background" | "connections";
 
 function isSettingsView(value: string): value is SettingsView {
-	return value === "project-info" || value === "background";
+	return value === "project-info" || value === "background" || value === "connections";
 }
 
 const PRESET_LABELS: Record<string, string> = {
@@ -222,8 +223,9 @@ export function SettingsView() {
 					}}
 				>
 					<TabsList>
-						<TabsTrigger value="project-info">Información del proyecto</TabsTrigger>
+						<TabsTrigger value="project-info">Proyecto</TabsTrigger>
 						<TabsTrigger value="background">Fondo</TabsTrigger>
+						<TabsTrigger value="connections">Conexiones</TabsTrigger>
 					</TabsList>
 				</Tabs>
 			}
@@ -317,6 +319,14 @@ export function SettingsView() {
 				</div>
 			)}
 			{view === "background" && <BackgroundContent />}
+			{view === "connections" && (
+				<div className="flex flex-col gap-3 p-4">
+					<p className="text-muted-foreground text-xs">
+						Conecta servicios de IA para que puedan editar tus proyectos desde el chat del editor.
+					</p>
+					<CodexConnectionCard />
+				</div>
+			)}
 		</PanelView>
 	);
 }

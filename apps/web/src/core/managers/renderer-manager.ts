@@ -1,3 +1,4 @@
+import type { MediaTime } from "@/wasm";
 import type { EditorCore } from "@/core";
 import type { RootNode } from "@/services/renderer/nodes/root-node";
 import type { ExportOptions, ExportResult } from "@/export";
@@ -78,7 +79,13 @@ export class RendererManager {
 		}
 	}
 
-	private async createSnapshot(): Promise<SnapshotResult> {
+	/** Renders one frame of the active scene (current playhead by default). */
+	async captureFrame({ time }: { time?: MediaTime } = {}): Promise<Blob | null> {
+		const result = await this.createSnapshot({ time });
+		return result.success ? result.blob : null;
+	}
+
+	private async createSnapshot({ time }: { time?: MediaTime } = {}): Promise<SnapshotResult> {
 		try {
 			const renderTree = this.getRenderTree();
 			const activeProject = this.editor.project.getActive();
@@ -94,7 +101,7 @@ export class RendererManager {
 
 			const { canvasSize, fps } = activeProject.settings;
 			const renderTime = Math.min(
-				this.editor.playback.getCurrentTime(),
+				time ?? this.editor.playback.getCurrentTime(),
 				this.editor.timeline.getLastFrameTime(),
 			);
 

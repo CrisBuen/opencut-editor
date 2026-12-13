@@ -11,6 +11,8 @@ import { PropertiesPanel } from "@/components/editor/panels/properties";
 import { Timeline } from "@/timeline/components";
 import { PreviewPanel } from "@/preview/components";
 import { EditorHeader } from "@/components/editor/editor-header";
+import { CodexPanel } from "@/ai/codex/components/codex-panel";
+import { useCodexRuntime } from "@/ai/codex/runtime";
 import { EditorProvider } from "@/components/providers/editor-provider";
 import { Onboarding } from "@/components/editor/onboarding";
 import { MigrationDialog } from "@/project/components/migration-dialog";
@@ -50,9 +52,15 @@ export default function Editor() {
 				<div className="bg-background flex h-screen w-screen flex-col overflow-hidden">
 					<DegradedRendererBanner />
 					<EditorHeader />
-					<div className="min-h-0 min-w-0 flex-1">
-						<EditorLayout />
+					<div className="flex min-h-0 min-w-0 flex-1">
+						<div className="min-h-0 min-w-0 flex-1">
+							<EditorLayout />
+						</div>
+						<div className="pb-3">
+							<CodexPanel />
+						</div>
 					</div>
+					<CodexRuntime />
 					<Onboarding />
 					<MigrationDialog />
 					<ChangelogNotification />
@@ -60,6 +68,11 @@ export default function Editor() {
 			</EditorProvider>
 		</MobileGate>
 	);
+}
+
+function CodexRuntime() {
+	useCodexRuntime();
+	return null;
 }
 
 function DegradedRendererBanner() {

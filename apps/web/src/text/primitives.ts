@@ -145,6 +145,7 @@ export function drawMeasuredTextLayout({
 	background,
 	backgroundColor,
 	textBaseline = "middle",
+	style,
 }: {
 	ctx: TextCanvasContext;
 	layout: MeasuredTextLayout;
@@ -152,6 +153,7 @@ export function drawMeasuredTextLayout({
 	background?: ResolvedTextBackgroundLike | null;
 	backgroundColor?: string;
 	textBaseline?: CanvasTextBaseline;
+	style?: TextDrawStyle;
 }): void {
 	ctx.font = layout.fontString;
 	ctx.textAlign = layout.textAlign;
@@ -197,9 +199,47 @@ export function drawMeasuredTextLayout({
 		}
 	}
 
+	const strokeWidth = style?.strokeWidth
+		? (style.strokeWidth / 100) * layout.scaledFontSize
+		: 0;
+	if (style?.gradientTo && layout.lines.length > 0) {
+		const top = -layout.block.visualCenterOffset - layout.scaledFontSize / 2;
+		const bottom = top + layout.lines.length * layout.lineHeightPx;
+		const gradient = ctx.createLinearGradient(0, top, 0, bottom);
+		gradient.addColorStop(0, textColor);
+		gradient.addColorStop(1, style.gradientTo);
+		ctx.fillStyle = gradient;
+	}
+	const fontRatio = layout.scaledFontSize / 100;
+	const applyShadow = (on: boolean) => {
+		if (on && style?.shadow) {
+			ctx.shadowColor = style.shadow.color;
+			ctx.shadowBlur = style.shadow.blur * fontRatio;
+			ctx.shadowOffsetX = style.shadow.offsetX * fontRatio;
+			ctx.shadowOffsetY = style.shadow.offsetY * fontRatio;
+		} else {
+			ctx.shadowColor = "transparent";
+			ctx.shadowBlur = 0;
+			ctx.shadowOffsetX = 0;
+			ctx.shadowOffsetY = 0;
+		}
+	};
+
 	for (let index = 0; index < layout.lines.length; index++) {
 		const lineY = index * layout.lineHeightPx - layout.block.visualCenterOffset;
+		if (strokeWidth > 0 && style?.strokeColor) {
+			applyShadow(true);
+			ctx.strokeStyle = style.strokeColor;
+			ctx.lineWidth = strokeWidth;
+			ctx.lineJoin = "round";
+			ctx.miterLimit = 2;
+			ctx.strokeText(layout.lines[index], 0, lineY);
+			applyShadow(false);
+		} else {
+			applyShadow(true);
+		}
 		ctx.fillText(layout.lines[index], 0, lineY);
+		applyShadow(false);
 		drawTextDecoration({
 			ctx,
 			textDecoration: layout.textDecoration,
@@ -210,6 +250,41 @@ export function drawMeasuredTextLayout({
 			textAlign: layout.textAlign,
 		});
 	}
+}
+
+export interface TextDrawStyle {
+	/** Outline width as a percentage of the font size. */
+	strokeWidth?: number;
+	strokeColor?: string;
+	shadow?: { color: string; blur: number; offsetX: number; offsetY: number };
+	/** Second colour of a vertical gradient fill. */
+	gradientTo?: string;
+}
+
+export function textDrawStyleFromParams(
+	params: Record<string, unknown>,
+): TextDrawStyle | undefined {
+	const num = (key: string, fallback: number) => {
+		const value = Number(params[key]);
+		return Number.isFinite(value) ? value : fallback;
+	};
+	const style: TextDrawStyle = {};
+	if (num("stroke.width", 0) > 0) {
+		style.strokeWidth = num("stroke.width", 0);
+		style.strokeColor = String(params["stroke.color"] ?? "#000000");
+	}
+	if (params["shadow.enabled"] === true) {
+		style.shadow = {
+			color: String(params["shadow.color"] ?? "#000000b3"),
+			blur: num("shadow.blur", 8),
+			offsetX: num("shadow.offsetX", 3),
+			offsetY: num("shadow.offsetY", 3),
+		};
+	}
+	if (params["gradient.enabled"] === true) {
+		style.gradientTo = String(params["gradient.color"] ?? "#ff3d8b");
+	}
+	return Object.keys(style).length > 0 ? style : undefined;
 }
 
 export function strokeMeasuredTextLayout({

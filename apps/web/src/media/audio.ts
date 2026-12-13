@@ -1,4 +1,4 @@
-import { applyVoiceEffect, getVoiceEffectConfig } from "@/voice";
+import { applyAudioEnhancements, hasAudioEnhancements } from "@/voice";
 import type {
 	AudioElement,
 	VideoElement,
@@ -658,7 +658,7 @@ export async function createTimelineAudioBuffer({
 	for (const element of audioElements) {
 		if (element.muted) continue;
 
-		const voiceEffect = getVoiceEffectConfig(element.timelineElement);
+		const enhance = hasAudioEnhancements(element.timelineElement);
 		const needsPitchStretch =
 			!element.retime?.curve &&
 			shouldMaintainPitch({
@@ -666,8 +666,8 @@ export async function createTimelineAudioBuffer({
 				maintainPitch: element.retime?.maintainPitch,
 			});
 		const renderedBuffer =
-			needsPitchStretch || voiceEffect
-				? await applyVoiceEffect({
+			needsPitchStretch || enhance
+				? await applyAudioEnhancements({
 						buffer: await renderRetimedBuffer({
 							audioContext: context,
 							sourceBuffer: element.buffer,
@@ -676,7 +676,7 @@ export async function createTimelineAudioBuffer({
 							retime: element.retime,
 							maintainPitch: needsPitchStretch,
 						}),
-						effect: voiceEffect,
+						element: element.timelineElement,
 					})
 				: undefined;
 

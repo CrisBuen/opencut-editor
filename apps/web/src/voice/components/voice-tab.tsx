@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useEditor } from "@/editor/use-editor";
 import type { AudioElement, VideoElement, VoiceEffectConfig } from "@/timeline";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/utils/ui";
 import { VOICE_CATEGORIES, VOICE_EFFECTS, type VoiceCategory } from "../definitions";
 
@@ -33,6 +34,28 @@ export function VoiceTab({
 
 	return (
 		<div className="flex flex-col gap-3 p-3">
+			<div className="bg-muted/40 flex items-center justify-between rounded-md px-3 py-2">
+				<div className="flex flex-col">
+					<span className="text-sm">Reducir ruido</span>
+					<span className="text-muted-foreground text-[11px]">
+						Quita el ruido de fondo y deja la voz limpia
+					</span>
+				</div>
+				<Switch
+					checked={element.denoise === true}
+					onCheckedChange={(checked) =>
+						editor.timeline.updateElements({
+							updates: [
+								{
+									trackId,
+									elementId: element.id,
+									patch: { denoise: checked || undefined },
+								},
+							],
+						})
+					}
+				/>
+			</div>
 			<div className="bg-muted/50 grid grid-cols-2 gap-1 rounded-md p-1">
 				{VOICE_CATEGORIES.map((c) => (
 					<button

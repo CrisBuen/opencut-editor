@@ -112,6 +112,8 @@ interface BaseAudioElement extends BaseTimelineElement {
 	buffer?: AudioBuffer;
 	retime?: RetimeConfig;
 	voiceEffect?: VoiceEffectConfig;
+	/** Remove background noise from the clip's audio (RNNoise). */
+	denoise?: boolean;
 }
 
 export interface UploadAudioElement extends BaseAudioElement {
@@ -141,10 +143,14 @@ interface BaseTimelineElement {
 export interface VideoElement extends BaseTimelineElement {
 	type: "video";
 	mediaId: string;
+	/** Cut out the person and make the background transparent. */
+	removeBackground?: boolean;
 	isSourceAudioEnabled?: boolean;
 	hidden?: boolean;
 	retime?: RetimeConfig;
 	voiceEffect?: VoiceEffectConfig;
+	/** Remove background noise from the clip's audio (RNNoise). */
+	denoise?: boolean;
 	effects?: Effect[];
 	masks?: Mask[];
 	clipAnimations?: ClipAnimations;
@@ -155,6 +161,8 @@ export interface VideoElement extends BaseTimelineElement {
 export interface ImageElement extends BaseTimelineElement {
 	type: "image";
 	mediaId: string;
+	/** Cut out the person and make the background transparent. */
+	removeBackground?: boolean;
 	hidden?: boolean;
 	effects?: Effect[];
 	masks?: Mask[];

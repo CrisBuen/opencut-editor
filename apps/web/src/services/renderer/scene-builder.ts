@@ -148,6 +148,7 @@ function buildTrackNodes({
 							trimStart: element.trimStart,
 							trimEnd: element.trimEnd,
 							retime: element.retime,
+							removeBackground: element.removeBackground,
 							transform: buildTransformFromParams({ params: element.params }),
 							animations: element.animations,
 							opacity: readOpacityFromParams({ params: element.params }),
@@ -163,6 +164,7 @@ function buildTrackNodes({
 					nodes.push(
 						new ImageNode({
 							url: mediaAsset.url,
+							removeBackground: element.removeBackground,
 							duration: element.duration,
 							timeOffset: element.startTime,
 							trimStart: element.trimStart,

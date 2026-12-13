@@ -5,6 +5,7 @@ import {
 } from "./visual-node";
 
 export interface ImageNodeParams extends VisualNodeParams {
+	removeBackground?: boolean;
 	url: string;
 	maxSourceSize?: number;
 }

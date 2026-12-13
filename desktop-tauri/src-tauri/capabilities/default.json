@@ -1,7 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window",
+  "description": "Main window, including the editor served from the app's own scheme",
   "windows": ["main"],
+  "remote": {
+    "urls": ["http://opencut.localhost/*", "opencut://localhost/*"]
+  },
   "permissions": ["core:default"]
 }

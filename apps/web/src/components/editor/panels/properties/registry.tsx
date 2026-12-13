@@ -22,12 +22,16 @@ import {
 	MagicWand05Icon,
 	DashboardSpeed02Icon,
 	Mic01Icon,
+	UserRemove01Icon,
+	VoiceIcon,
 } from "@hugeicons/core-free-icons";
 import { ElementParamsTab } from "./components/element-params-tab";
 import { ClipEffectsTab, StandaloneEffectTab } from "@/effects/components/effects-tab";
 import { MasksTab } from "@/masks/components/masks-tab";
 import { SpeedTab } from "@/speed/components/speed-tab";
 import { VoiceTab } from "@/voice/components/voice-tab";
+import { CutoutTab } from "@/ai/components/cutout-tab";
+import { TextToSpeechTab } from "@/ai/components/tts-tab";
 import { GraphicTab } from "@/graphics/components/graphic-tab";
 import { OcShapesIcon } from "@/components/icons";
 
@@ -59,6 +63,15 @@ const TEXT_PARAM_KEYS = [
 	"background.paddingY",
 	"background.offsetX",
 	"background.offsetY",
+	"stroke.width",
+	"stroke.color",
+	"shadow.enabled",
+	"shadow.color",
+	"shadow.blur",
+	"shadow.offsetX",
+	"shadow.offsetY",
+	"gradient.enabled",
+	"gradient.color",
 ] as const;
 
 export type TabContentProps = {
@@ -150,6 +163,19 @@ function buildVoiceTab({
 	};
 }
 
+function buildCutoutTab({
+	element,
+}: {
+	element: VideoElement | ImageElement;
+}): PropertiesTabDef {
+	return {
+		id: "cutout",
+		label: "Quitar fondo",
+		icon: <HugeiconsIcon icon={UserRemove01Icon} size={16} />,
+		content: ({ trackId }) => <CutoutTab element={element} trackId={trackId} />,
+	};
+}
+
 function buildSpeedTab({
 	element,
 }: {
@@ -207,6 +233,15 @@ function buildTextTab({ element }: { element: TextElement }): PropertiesTabDef {
 	};
 }
 
+function buildTtsTab({ element }: { element: TextElement }): PropertiesTabDef {
+	return {
+		id: "tts",
+		label: "Texto a voz",
+		icon: <HugeiconsIcon icon={VoiceIcon} size={16} />,
+		content: () => <TextToSpeechTab element={element} />,
+	};
+}
+
 function buildGraphicTab({
 	element,
 }: {
@@ -244,6 +279,7 @@ function getTextConfig({
 		defaultTab: "text",
 		tabs: [
 			buildTextTab({ element }),
+			buildTtsTab({ element }),
 			buildTransformTab({ element }),
 			buildBlendingTab({ element }),
 		],
@@ -262,6 +298,7 @@ function getVideoConfig({
 		defaultTab: "transform",
 		tabs: [
 			buildTransformTab({ element }),
+			buildCutoutTab({ element }),
 			...(showAudioTab
 				? [buildAudioTab({ element }), buildVoiceTab({ element })]
 				: []),
@@ -282,6 +319,7 @@ function getImageConfig({
 		defaultTab: "transform",
 		tabs: [
 			buildTransformTab({ element }),
+			buildCutoutTab({ element }),
 			buildBlendingTab({ element }),
 			buildMasksTab({ element }),
 			buildClipEffectsTab({ element }),

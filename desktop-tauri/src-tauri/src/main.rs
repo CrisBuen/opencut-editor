@@ -3,6 +3,8 @@
 // Releases with signed updates.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod codex;
+
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -190,8 +192,25 @@ fn main() {
             let root = web_root(ctx.app_handle());
             serve(&root, &request)
         })
+        .invoke_handler(tauri::generate_handler![
+            codex::codex_status,
+            codex::codex_install,
+            codex::codex_login,
+            codex::codex_logout,
+            codex::codex_models,
+            codex::codex_run,
+            codex::codex_cancel,
+            codex::codex_workspace,
+            codex::open_workspace,
+            codex::mcp_register_tools,
+            codex::mcp_respond,
+            codex::read_workspace_file,
+            codex::write_workspace_file,
+        ])
         .setup(|app| {
             clear_http_cache_after_update(app.handle());
+            let bridge = codex::start_mcp_server(app.handle().clone());
+            app.manage(codex::new_state(bridge));
             let url = app_url().parse().expect("valid app url");
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                 .title(format!("OpenCut Editor {}", app.package_info().version))

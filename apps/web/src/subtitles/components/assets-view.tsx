@@ -101,7 +101,7 @@ export function Captions() {
 		if (progress.status === "loading-model") {
 			dispatch({
 				type: "update_step",
-				step: `Loading model ${Math.round(progress.progress)}%`,
+				step: `Cargando modelo ${Math.round(progress.progress)}%`,
 			});
 		} else if (progress.status === "transcribing") {
 			dispatch({ type: "update_step", step: "Transcribiendo..." });
