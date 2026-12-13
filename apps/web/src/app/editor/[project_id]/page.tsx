@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import {
 	ResizablePanelGroup,
 	ResizablePanel,
@@ -37,14 +37,42 @@ import {
 	getBookmarkPreviewOverlaySource,
 } from "@/timeline/bookmarks/index";
 
+const LAST_PROJECT_KEY = "opencut-current-project";
+// Placeholder id the desktop build is prerendered with (see build-desktop).
+const PLACEHOLDER_ID = "_";
+
+function idFromPath(path: string | null | undefined): string {
+	return decodeURIComponent(path?.split("/")[2] ?? "");
+}
+
+/**
+ * The desktop app serves one prerendered editor page (id "_") for every
+ * project. In-app navigation renders it once before the address bar
+ * changes, so read the router's pathname first and never load "_".
+ */
+function resolveProjectId(paramId: string, routerPath: string | null): string {
+	if (typeof window === "undefined") return paramId;
+	const real = [idFromPath(routerPath), paramId, idFromPath(window.location.pathname)].find(
+		(id) => id && id !== PLACEHOLDER_ID,
+	);
+	if (real) {
+		sessionStorage.setItem(LAST_PROJECT_KEY, real);
+		return real;
+	}
+	const last = sessionStorage.getItem(LAST_PROJECT_KEY);
+	if (last) {
+		window.history.replaceState(null, "", `/editor/${encodeURIComponent(last)}`);
+		return last;
+	}
+	return PLACEHOLDER_ID;
+}
+
 export default function Editor() {
 	const params = useParams();
 	// The desktop app serves one prebuilt editor page for every project, so
 	// the real id comes from the address bar rather than the build params.
-	const projectId =
-		(typeof window !== "undefined"
-			? decodeURIComponent(window.location.pathname.split("/")[2] ?? "")
-			: "") || (params.project_id as string);
+	const routerPath = usePathname();
+	const projectId = resolveProjectId(params.project_id as string, routerPath);
 
 	return (
 		<MobileGate>

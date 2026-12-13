@@ -35,6 +35,10 @@ export function EditorProvider({ projectId, children }: EditorProviderProps) {
 		let cancelled = false;
 		const editor = EditorCore.getInstance();
 
+		// "_" is the desktop build's placeholder page id: wait for the real one.
+		if (!projectId || projectId === "_") return;
+		setError(null);
+
 		const loadProject = async () => {
 			try {
 				setIsLoading(true);
@@ -49,21 +53,16 @@ export function EditorProvider({ projectId, children }: EditorProviderProps) {
 			} catch (err) {
 				if (cancelled) return;
 
+				// Only a missing project should create a new one; any other error
+				// (a media file, a font...) must not replace the user's project.
 				const isNotFound =
-					err instanceof Error &&
-					(err.message.includes("not found") ||
-						err.message.includes("does not exist"));
+					err instanceof Error && /^Project with id .* not found$/.test(err.message);
 
 				if (isNotFound) {
-					try {
-						const newProjectId = await editor.project.createNewProject({
-							name: "Proyecto sin título",
-						});
-						router.replace(`/editor/${newProjectId}`);
-					} catch (_createErr) {
-						setError("No se pudo crear el proyecto");
-						setIsLoading(false);
-					}
+					setError(
+						`No se encontró este proyecto (${projectId} · ${window.location.pathname}).`,
+					);
+					setIsLoading(false);
 				} else {
 					const wasmPanic = (window as Window & { __wasmPanic?: string })
 						.__wasmPanic;
@@ -91,7 +90,14 @@ export function EditorProvider({ projectId, children }: EditorProviderProps) {
 		return (
 			<div className="bg-background flex h-screen w-screen items-center justify-center">
 				<div className="flex flex-col items-center gap-4">
-					<p className="text-destructive text-sm">{error}</p>
+					<p className="text-destructive max-w-md text-center text-sm">{error}</p>
+					<button
+						type="button"
+						onClick={() => router.replace("/projects")}
+						className="bg-foreground text-background rounded-md px-4 py-2 text-sm"
+					>
+						Ir a mis proyectos
+					</button>
 				</div>
 			</div>
 		);

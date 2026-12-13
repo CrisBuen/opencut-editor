@@ -1,12 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { create } from "zustand";
 import { codexApi, isDesktopApp, type CodexModel, type CodexStatus } from "./bridge";
 import { useCodexChat } from "./store";
 
-let cachedStatus: CodexStatus | null = null;
-let cachedModels: CodexModel[] | null = null;
-let cachedLatest: string | null = null;
+let refreshing = false;
+
+/** Shared by every component that shows Codex state. */
+const useConnectionStore = create<{
+	status: CodexStatus | null;
+	models: CodexModel[];
+	latest: string | null;
+	loaded: boolean;
+}>(() => ({ status: null, models: [], latest: null, loaded: false }));
 
 function parseVersion(text: string | undefined): number[] | null {
 	const match = text?.match(/(\d+)\.(\d+)\.(\d+)/);
@@ -23,9 +30,7 @@ function isOlder(current: number[], latest: number[]): boolean {
 /** Codex install / sign-in state and the models the account can use. */
 export function useCodexConnection() {
 	const desktop = isDesktopApp();
-	const [status, setStatus] = useState<CodexStatus | null>(cachedStatus);
-	const [models, setModels] = useState<CodexModel[]>(cachedModels ?? []);
-	const [latest, setLatest] = useState<string | null>(cachedLatest);
+	const { status, models, latest, loaded } = useConnectionStore();
 	const [busy, setBusy] = useState<null | "checking" | "installing" | "updating" | "login" | "logout">(null);
 	const [error, setError] = useState<string | null>(null);
 
@@ -35,21 +40,16 @@ export function useCodexConnection() {
 		setError(null);
 		try {
 			const next = await codexApi.status();
-			cachedStatus = next;
-			setStatus(next);
+			useConnectionStore.setState({ status: next, loaded: true });
 			if (next.installed) {
 				codexApi
 					.latestVersion()
-					.then((version) => {
-						cachedLatest = version;
-						setLatest(version);
-					})
+					.then((version) => useConnectionStore.setState({ latest: version }))
 					.catch(() => undefined);
 			}
 			if (next.installed && next.loggedIn) {
 				const list = await codexApi.models().catch(() => []);
-				cachedModels = list;
-				setModels(list);
+				useConnectionStore.setState({ models: list });
 				const chat = useCodexChat.getState();
 				const current = list.find((model) => model.slug === chat.model);
 				if (!current && list[0]) {
@@ -65,8 +65,13 @@ export function useCodexConnection() {
 	}, [desktop]);
 
 	useEffect(() => {
-		if (!cachedStatus) void refresh();
-	}, [refresh]);
+		if (!loaded && !refreshing) {
+			refreshing = true;
+			void refresh().finally(() => {
+				refreshing = false;
+			});
+		}
+	}, [loaded, refresh]);
 
 	const run = async (kind: "installing" | "updating" | "login" | "logout", action: () => Promise<unknown>) => {
 		setBusy(kind);
@@ -89,14 +94,8 @@ export function useCodexConnection() {
 		desktop,
 		latest,
 		updateAvailable,
-		update: async () => {
-			await run("updating", codexApi.install);
-			// Every panel reads the model list; reload so all of them see the new one.
-			cachedStatus = null;
-			cachedModels = null;
-			cachedLatest = null;
-			window.location.reload();
-		},
+		// run() refreshes status and models in the shared store afterwards.
+		update: () => run("updating", codexApi.install),
 		status,
 		models,
 		busy,
