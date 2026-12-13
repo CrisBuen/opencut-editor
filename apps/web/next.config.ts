@@ -61,5 +61,5 @@ const nextConfig: NextConfig = {
 type ContentCollectionsConfig = Parameters<typeof withContentCollections>[0];
 
 export default withContentCollections(
-	(isDesktopExport ? nextConfig : withBotId(nextConfig)) as ContentCollectionsConfig,
+	(isDesktopExport ? nextConfig : withBotId(nextConfig as never)) as ContentCollectionsConfig,
 );
